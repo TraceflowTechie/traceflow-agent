@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------
+# TechTube Agent configuration
+# Secrets (API keys / tokens) live in .env, NOT here.
+# ---------------------------------------------------------------
+
+channel_name: "Traceflow"
+channel_handle: "Traceflow.in"         # shown on Reel slides next to the episode number
+
+# Subjects rotate one per day, in this order.
+subjects:
+  - kafka
+  - confluent
+  - kubernetes
+  - flink
+
+# Target video length. ~145 spoken words per minute -> 5 min ~ 725 words.
+target_minutes: 5
+words_per_minute: 145
+
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  max_tokens: 20000                # room for the model's reasoning + the episode JSON
+
+tts:
+  # edge       -> free Microsoft neural voices (internet), exact word timings  [default]
+  # kokoro     -> free open-source neural voice that runs locally/offline (auto-downloads ~120 MB model)
+  # openai     -> OpenAI TTS (OPENAI_API_KEY)
+  # elevenlabs -> ElevenLabs (ELEVENLABS_API_KEY)
+  engine: edge
+  fallback: [kokoro]               # tried in order if the main engine fails -> never a silent video
+  edge_voice: en-US-AndrewMultilingualNeural
+  edge_fallback_voices: [en-US-AndrewNeural, en-US-GuyNeural]   # tried if the main voice fails
+  edge_rate: "+5%"
+  edge_timeout_s: 90               # per scene; a stalled request is retried instead of hanging
+  kokoro_voice: am_michael         # am_adam, am_eric, af_heart, af_bella, bm_george ...
+  kokoro_speed: 1.05
+  openai_voice: onyx
+  openai_model: gpt-4o-mini-tts
+  elevenlabs_voice_id: "21m00Tcm4TlvDq8ikWAm"
+
+video:
+  fps: 30
+  crf: 18
+  preset: veryfast
+  loudness_lufs: -14               # integrated loudness target (YouTube/IG/FB normalise near -14)
+  music_file: ""                   # optional royalty-free track, e.g. assets/music/lofi.mp3 (auto-ducked)
+  music_volume_db: -24
+  theme_overrides: {}              # e.g. {kafka: {accent: "#FF5A1F"}}
+
+qa:
+  enabled: true                    # run the QA agent before publishing
+  block_on_fail: true              # never publish a video that fails QA
+  max_regenerations: 1             # on FAIL: rewrite the script with QA feedback and rebuild once
+  ai_review: true                  # Claude reviews frames + script (needs ANTHROPIC_API_KEY)
+  ai_model: claude-sonnet-5-5
+  min_ai_score: 75
+
+platforms:
+  youtube:
+    enabled: true
+    privacy: unlisted          # public | unlisted | private  (switch to public after your first check)
+    category_id: "28"          # Science & Technology
+    contains_synthetic_media: true
+  facebook:
+    enabled: false
+    graph_version: v23.0
+  instagram:
+    enabled: false
+    graph_version: v23.0
+    share_to_feed: true
+  linkedin:
+    enabled: false
+    api_version: "202511"      # LinkedIn-Version header (YYYYMM)

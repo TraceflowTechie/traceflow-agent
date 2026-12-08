@@ -1,0 +1,40 @@
+{
+  "next_subject_index": 1,
+  "done": {
+    "kafka": [
+      "What is Apache Kafka and why event streaming matters",
+      "Topics, partitions and offsets explained"
+    ],
+    "confluent": [],
+    "kubernetes": [],
+    "flink": []
+  },
+  "episodes": [
+    {
+      "date": "2026-12-05",
+      "at": "2026-12-05T14:10:51",
+      "subject": "kafka",
+      "episode": 1,
+      "topic": "What is Apache Kafka and why event streaming matters",
+      "title": "What is Apache Kafka? Event Streaming Explained in 5 Minutes",
+      "dir": "out\\2026-12-05_kafka_ep01",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=GSgVletN2Ow"
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "at": "2026-12-07T16:47:13",
+      "subject": "kafka",
+      "episode": 2,
+      "topic": "Topics, partitions and offsets explained",
+      "title": "Kafka Topics, Partitions and Offsets Explained in 5 Minutes",
+      "dir": "out\\2026-12-07_kafka_ep02",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=OpZWUMELdz8"
+      }
+    }
+  ]
+}

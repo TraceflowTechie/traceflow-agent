@@ -1,0 +1,12 @@
+anthropic>=0.40
+edge-tts>=6.1
+google-api-python-client>=2.100
+google-auth>=2.23
+google-auth-oauthlib>=1.1
+requests>=2.31
+pyyaml>=6.0
+python-dotenv>=1.0
+Pillow>=10.0
+Pygments>=2.16
+numpy>=1.26
+soundfile>=0.12

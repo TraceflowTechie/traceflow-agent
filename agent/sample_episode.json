@@ -1,0 +1,202 @@
+{
+  "topic": "Topics, partitions and offsets explained",
+  "title": "Kafka Topics, Partitions & Offsets Explained in 5 Minutes",
+  "hook": "How Netflix moves *trillions* of events",
+  "description": "Kafka topics, partitions and offsets are the three ideas everything else in Apache Kafka builds on. In five minutes you'll see how a topic is really an append-only log, why partitions give you parallelism and ordering, how message keys pick a partition, and how consumer offsets let you pause, resume and replay.\n\nIncludes real kafka-topics and kafka-consumer-groups commands plus a Java producer example, and the three partitioning mistakes that hurt teams in production.",
+  "hashtags": [
+    "apachekafka",
+    "kafka",
+    "dataengineering",
+    "eventstreaming",
+    "learntocode"
+  ],
+  "tags": [
+    "kafka",
+    "apache kafka",
+    "kafka tutorial",
+    "kafka partitions",
+    "kafka offsets",
+    "kafka topics",
+    "consumer groups",
+    "event streaming",
+    "data engineering",
+    "kafka for beginners",
+    "kafka in 5 minutes"
+  ],
+  "scenes": [
+    {
+      "kind": "title",
+      "heading": "Kafka *Partitions* & Offsets",
+      "bullets": [
+        "Apache Kafka in 5 minutes"
+      ],
+      "narration": "Netflix, Uber and LinkedIn push trillions of messages a day through Kafka. The secret is three simple ideas: topics, partitions and offsets. Give me five minutes and you'll understand all three."
+    },
+    {
+      "kind": "bullets",
+      "heading": "A topic is a *log*",
+      "bullets": [
+        "Named stream of *events*",
+        "*Append-only*: new events go at the end",
+        "Events are *kept*, not deleted on read"
+      ],
+      "narration": "Let's start with the topic. A topic is a named stream of events, like orders or payments. Under the hood it's an append-only log. Producers only ever add new events at the end, nothing gets updated in place. And here's the part that surprises people coming from message queues: reading an event does not delete it. Events are kept for as long as your retention setting says, seven days by default, so many different applications can read the same data at their own pace."
+    },
+    {
+      "kind": "diagram",
+      "heading": "Why *partitions*?",
+      "narration": "One giant log on one machine wouldn't scale, so Kafka splits every topic into partitions. Each partition is its own smaller log, and partitions are spread across the brokers in your cluster. That's how Kafka gets its throughput: more partitions means more producers and consumers can work in parallel. The trade-off is ordering. Kafka guarantees order within a single partition, not across the whole topic. Keep that in mind, because it drives almost every design decision you'll make.",
+      "nodes": [
+        {
+          "id": "prod",
+          "label": "Producers",
+          "sub": "write in parallel"
+        },
+        {
+          "id": "p0",
+          "label": "Partition 0",
+          "sub": "on Broker 1"
+        },
+        {
+          "id": "p1",
+          "label": "Partition 1",
+          "sub": "on Broker 2"
+        },
+        {
+          "id": "p2",
+          "label": "Partition 2",
+          "sub": "on Broker 3"
+        },
+        {
+          "id": "cons",
+          "label": "Consumers",
+          "sub": "read in parallel"
+        }
+      ],
+      "edges": [
+        {
+          "from": "prod",
+          "to": "p0"
+        },
+        {
+          "from": "prod",
+          "to": "p1"
+        },
+        {
+          "from": "prod",
+          "to": "p2"
+        },
+        {
+          "from": "p0",
+          "to": "cons"
+        },
+        {
+          "from": "p1",
+          "to": "cons"
+        },
+        {
+          "from": "p2",
+          "to": "cons"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "heading": "Create a *topic*",
+      "language": "bash",
+      "code": "kafka-topics.sh --create \\\n  --bootstrap-server localhost:9092 \\\n  --topic orders \\\n  --partitions 6 \\\n  --replication-factor 3\n\nkafka-topics.sh --describe \\\n  --bootstrap-server localhost:9092 \\\n  --topic orders",
+      "narration": "Here's how you create one. We call kafka topics dot s h with dash dash create, point it at a broker with bootstrap server, name the topic orders, and ask for six partitions with a replication factor of three. Replication means every partition has copies on three brokers, so losing one machine loses no data. Then dash dash describe shows you each partition, its leader broker, and its in-sync replicas."
+    },
+    {
+      "kind": "diagram",
+      "heading": "Keys pick the *partition*",
+      "narration": "So when a producer sends an event, which partition does it land in? That's decided by the key. Kafka hashes the key and takes it modulo the number of partitions. The result: every event with the same key, say the same customer ID, always lands in the same partition, which means those events stay in order. If you send events without a key, the producer uses a sticky strategy, filling a batch for one partition before moving to the next, which is great for throughput but gives you no ordering.",
+      "nodes": [
+        {
+          "id": "e1",
+          "label": "Event",
+          "sub": "key=customer-42"
+        },
+        {
+          "id": "h",
+          "label": "hash(key)",
+          "sub": "mod partitions"
+        },
+        {
+          "id": "p",
+          "label": "Partition 3",
+          "sub": "same key, same spot"
+        },
+        {
+          "id": "e2",
+          "label": "Event",
+          "sub": "no key"
+        },
+        {
+          "id": "st",
+          "label": "Sticky batch",
+          "sub": "fills one partition"
+        }
+      ],
+      "edges": [
+        {
+          "from": "e1",
+          "to": "h"
+        },
+        {
+          "from": "h",
+          "to": "p",
+          "label": "always"
+        },
+        {
+          "from": "e2",
+          "to": "st"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "heading": "Producing with a *key*",
+      "language": "java",
+      "code": "var props = new Properties();\nprops.put(\"bootstrap.servers\",\n          \"localhost:9092\");\nprops.put(\"acks\", \"all\");\n\ntry (var producer =\n       new KafkaProducer<String, String>(\n         props, new StringSerializer(),\n         new StringSerializer())) {\n  producer.send(new ProducerRecord<>(\n    \"orders\", \"customer-42\",\n    \"{\\\"total\\\": 99.50}\"));\n}",
+      "narration": "In Java it looks like this. We set the bootstrap servers, set acks to all so the write is confirmed by every in-sync replica, and create a producer with string serializers. Then we send a producer record to the orders topic with the key customer forty two. Every order for that customer will land in the same partition, in the order we sent them."
+    },
+    {
+      "kind": "bullets",
+      "heading": "*Offsets* are bookmarks",
+      "bullets": [
+        "Every event gets an *offset*",
+        "Groups *commit* their position",
+        "Rewind to *replay* history"
+      ],
+      "narration": "Now offsets. Inside a partition, every event gets a sequential number called its offset: zero, one, two and so on. Consumers in a consumer group split the partitions between them, and each group commits the offset it has processed up to. That committed offset is a bookmark. If your app crashes and restarts, it picks up right where it left off. And because the data is still there, you can reset the bookmark and replay history, which is a superpower for fixing bugs or backfilling a new service."
+    },
+    {
+      "kind": "code",
+      "heading": "Check consumer *lag*",
+      "language": "bash",
+      "code": "kafka-consumer-groups.sh \\\n  --bootstrap-server localhost:9092 \\\n  --describe --group billing\n\n# PARTITION  CURRENT  END   LAG\n# 0          1200     1250  50\n# 1          980      980   0",
+      "narration": "To see this in action, run kafka consumer groups dot s h with describe and your group name. For each partition you get the current committed offset, the log end offset, and the difference between them, which is the lag. Here partition zero is fifty events behind, and partition one is fully caught up. Lag is the single most important metric to alert on."
+    },
+    {
+      "kind": "bullets",
+      "heading": "Common *pitfalls*",
+      "bullets": [
+        "*Too few* partitions to scale",
+        "*Hot keys* overload one partition",
+        "Adding partitions *moves keys*"
+      ],
+      "narration": "Three mistakes to avoid. First, too few partitions: you can never have more active consumers in a group than partitions, so plan for future scale. Second, hot keys: if one key gets most of the traffic, one partition and one consumer do all the work. And third, adding partitions later changes the hash result, so existing keys can move to new partitions and break your ordering assumptions."
+    },
+    {
+      "kind": "summary",
+      "heading": "Quick *recap*",
+      "bullets": [
+        "Topic = *append-only log*",
+        "Partitions = *scale + order*",
+        "Offsets = *resume & replay*"
+      ],
+      "narration": "Quick recap. A topic is an append-only log. Partitions give you scale, with ordering per partition, and keys decide where events land. Offsets are bookmarks that let consumers resume and replay. Next episode, we dive into producers, acks and delivery guarantees. Follow so you don't miss it, there's a new tutorial every single day."
+    }
+  ]
+}
