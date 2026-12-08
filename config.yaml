@@ -59,7 +59,7 @@ qa:
 platforms:
   youtube:
     enabled: true
-    privacy: unlisted          # public | unlisted | private  (switch to public after your first check)
+    privacy: public          # public | unlisted | private  (switch to public after your first check)
     category_id: "28"          # Science & Technology
     contains_synthetic_media: true
   facebook:
