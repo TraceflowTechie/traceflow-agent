@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------------------
+# Video quality standards used by the QA agent.
+# Last verified: 2026-12-04. Platforms change these — review quarterly.
+# Every rule has a `source` so you can re-check it.
+# ---------------------------------------------------------------------------
+version: "2026-12"
+
+global:
+  duration_s:        {min: 240, max: 390, why: "Series promise is a ~5-minute tutorial (4:00–6:30 accepted)"}
+  loudness_lufs:     {target: -14, tolerance: 1.5, source: "YouTube/Spotify-style -14 LUFS integrated delivery target; platforms normalise loudness"}
+  true_peak_dbtp:    {max: -1.0, source: "EBU R128 / streaming delivery practice: keep true peak below -1 dBTP to avoid clipping after transcoding"}
+  dead_air:          {threshold_db: -45, max_s: 2.5, why: "Silence longer than ~2.5 s causes drop-off"}
+  speech_present:    {min_mean_volume_db: -35, why: "Rejects silent/placeholder audio"}
+  black_frames:      {max_s: 0.5}
+  static_video:      {max_s: 20, severity: warn, why: "Nothing moves on screen for >20 s"}
+  speaking_rate_wpm: {min: 130, max: 185}
+  hook:              {max_words: 35, why: "First 3 s decide retention; hook must be short"}
+  min_code_scenes:   2
+  min_diagram_scenes: {min: 1, severity: warn, why: "Architecture and data flow explained visually, not just bullets"}
+  code_token_contrast_min: 4.5   # every syntax colour in code blocks vs the code background (WCAG AA)
+  cta_required:      true
+  text_px_min:       {h: 26, v: 26, code_h: 22, code_v: 22, why: "Smallest glyph height readable on a phone"}
+  contrast_min:      {normal: 4.5, large: 3.0, large_px: 40, source: "WCAG 2.2 SC 1.4.3 contrast minimum"}
+  caption_single_line: true
+  captions_cover_speech: 0.95
+  fps_allowed:       [24, 25, 30, 48, 50, 60]
+  color_space:       bt709
+  faststart:         {required: true, source: "YouTube recommended upload encoding settings (moov atom at front / Fast Start)"}
+
+outputs:
+  youtube:
+    file: video_16x9.mp4
+    resolution: [1920, 1080]
+    video_codec: [h264]
+    profile: [High, Main]
+    pix_fmt: yuv420p
+    progressive: true
+    audio_codec: aac
+    audio_sample_rate: [44100, 48000]
+    audio_channels: [2]
+    audio_bitrate_min_kbps: 128
+    title_max: 100
+    description_max: 5000
+    tags_total_chars_max: 500
+    thumbnail: {size: [1280, 720], max_mb: 2, formats: [jpg, jpeg, png]}
+    title_safe_margin_pct: 5
+    source: "support.google.com/youtube/answer/1722171 (encoding), answer/72431 (thumbnails), YouTube Data API videos.insert limits"
+
+  facebook:
+    file: video_16x9.mp4
+    video_codec: [h264]
+    fps_range: [23, 60]
+    max_file_mb: 10240
+    max_duration_s: 14400
+    description_max: 5000
+    source: "Meta Graph API /{page-id}/videos"
+
+  linkedin:
+    file: video_16x9.mp4
+    duration_s: [3, 1800]
+    file_size_bytes: [76800, 209715200]
+    aspect_range: [0.4167, 2.4]
+    fps_range: [10, 60]
+    commentary_max: 3000
+    source: "learn.microsoft.com LinkedIn Videos API: 3 s – 30 min, 75 KB – 200 MB (conservative), MP4"
+
+  instagram:
+    file: video_9x16.mp4
+    resolution: [1080, 1920]
+    aspect: 0.5625
+    video_codec: [h264, hevc]
+    fps_range: [23, 60]
+    max_width: 1920
+    duration_s: [3, 900]
+    max_file_mb: 300
+    video_bitrate_max_kbps: 25000
+    audio_codec: aac
+    audio_sample_rate_max: 48000
+    audio_channels_max: 2
+    audio_bitrate_max_kbps: 128
+    caption_max: 2200
+    hashtags_max: 5
+    reach_recommendation_max_s: 180
+    # Organic Reels UI overlay (handle/audio at top, caption + like/comment/share rail at bottom/right)
+    safe_zone: {top: 250, bottom: 480, left: 65, right: 90}
+    source: "developers.facebook.com IG User Media reference (Reels: 3 s–15 min, 300 MB, AAC 48 kHz max, 128 kbps, 25 Mbps VBR); Instagram 5-hashtag cap (Dec 2025); 2026 Reels safe-zone guides"
