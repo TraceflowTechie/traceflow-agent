@@ -75,36 +75,30 @@ def _edge(text: str, out: Path, cfg: dict):
 
 
 def _edge_once(text: str, out: Path, cfg: dict, voice: str, word_timings: bool = True):
-    import edge_tts
+    """Runs one Edge request in a child process that is KILLED after edge_timeout_s, so it can never hang."""
+    import json
+    import sys
 
+    timeout = cfg["tts"].get("edge_timeout_s", 60)
     mp3 = out.with_suffix(".mp3")
-    bounds = []
-
-    async def run():
-        if word_timings:
-            com = edge_tts.Communicate(text, voice, rate=cfg["tts"].get("edge_rate", "+5%"), boundary="WordBoundary")
-        else:
-            com = edge_tts.Communicate(text, voice)
-        with open(mp3, "wb") as fh:
-            async for ch in com.stream():
-                if ch["type"] == "audio":
-                    fh.write(ch["data"])
-                elif ch["type"] == "WordBoundary":
-                    s = ch["offset"] / 1e7
-                    bounds.append({"w": ch["text"], "s": round(s, 3), "e": round(s + ch["duration"] / 1e7, 3)})
-    async def run_with_timeout():
-        # a stalled connection to the voice service must not hang the daily run
-        await asyncio.wait_for(run(), timeout=cfg["tts"].get("edge_timeout_s", 90))
+    txt = out.with_suffix(".txt")
+    txt.write_text(text, encoding="utf-8")
     try:
-        asyncio.run(run_with_timeout())
-    except asyncio.TimeoutError:
-        mp3.unlink(missing_ok=True)
-        raise RuntimeError(f"voice service timed out after {cfg['tts'].get('edge_timeout_s', 90)} s")
-    except Exception:
-        mp3.unlink(missing_ok=True)
-        raise
+        r = subprocess.run([sys.executable, "-X", "utf8", "-m", "agent.tts_worker", str(txt), str(mp3), voice,
+                            "1" if word_timings else "0", cfg["tts"].get("edge_rate", "+5%")],
+                           cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"voice service did not answer within {timeout} s (request stopped)") from None
+    finally:
+        txt.unlink(missing_ok=True)
+    if r.returncode != 0 or not mp3.exists():
+        msg = (r.stderr or r.stdout or "unknown error").strip().splitlines()
+        raise RuntimeError(msg[-1] if msg else "unknown error")
+    bounds = json.loads(Path(str(mp3) + ".json").read_text(encoding="utf-8"))
+    Path(str(mp3) + ".json").unlink(missing_ok=True)
     # keep leading silence so edge offsets stay aligned
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ac", "1", "-ar", "48000", str(out)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ac", "1", "-ar", "48000", str(out)],
+                   check=True, timeout=120)
     mp3.unlink(missing_ok=True)
     return bounds or None
 
@@ -204,7 +198,7 @@ def synthesize(text: str, out: Path, cfg: dict, engine: str | None = None) -> tu
         return out, meta["timings"], meta["engine"]
     errors = []
     for eng in dict.fromkeys(chain):
-        for attempt in range(2):
+        for attempt in range(1 if eng == "edge" else 2):
             try:
                 bounds = ENGINES[eng](speakable(text), out, cfg)
                 total = duration(out)

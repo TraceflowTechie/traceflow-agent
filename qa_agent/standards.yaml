@@ -46,6 +46,15 @@ outputs:
     title_safe_margin_pct: 5
     source: "support.google.com/youtube/answer/1722171 (encoding), answer/72431 (thumbnails), YouTube Data API videos.insert limits"
 
+  youtube_short:
+    file: video_short.mp4
+    resolution: [1080, 1920]
+    aspect: 0.5625
+    video_codec: [h264]
+    duration_s: [10, 60]
+    audio_codec: aac
+    source: "YouTube Shorts: vertical video; kept <= 60 s so it is a Short on every surface"
+
   facebook:
     file: video_16x9.mp4
     video_codec: [h264]

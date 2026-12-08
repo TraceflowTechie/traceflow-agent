@@ -14,11 +14,11 @@ SCRIPT_TOOL = {
         "type": "object",
         "properties": {
             "topic": {"type": "string", "description": "Short topic name for this episode"},
-            "title": {"type": "string", "description": "YouTube title, <= 90 chars, no clickbait, include the technology name"},
+            "title": {"type": "string", "description": "YouTube title, <= 70 chars, written for SEARCH: start with the exact phrase a learner would type (e.g. 'Kafka Partitions Explained', 'Kubernetes Ingress Tutorial'), then a short benefit, e.g. 'Kafka Partitions Explained: Ordering, Keys & Offsets'. No clickbait, no episode numbers, no channel name."},
             "hook": {"type": "string", "description": "Thumbnail/title-card hook, 3-6 words, <= 34 chars. Concrete and curiosity-driven, a real-world payoff a beginner instantly gets (e.g. 'How Uber tracks *millions* of rides'), never abstract. Wrap the punch word in *asterisks*."},
-            "description": {"type": "string", "description": "2-4 paragraph description of what the viewer learns, with chapter-free plain text"},
+            "description": {"type": "string", "description": "2-4 short paragraphs. The FIRST sentence repeats the main search phrase naturally and says what the viewer will be able to do (it shows in search results). Then what is covered, then who it is for. Plain text, no timestamps (chapters are added automatically), no hashtags."},
             "hashtags": {"type": "array", "items": {"type": "string"}, "description": "Exactly 5 targeted hashtags without the # sign (Instagram allows max 5)"},
-            "tags": {"type": "array", "items": {"type": "string"}, "description": "10-15 YouTube search tags"},
+            "tags": {"type": "array", "items": {"type": "string"}, "description": "10-15 YouTube search tags: the main phrase, close variants and related questions people search (e.g. 'kafka partitions', 'what is a kafka partition', 'kafka tutorial for beginners')."},
             "scenes": {
                 "type": "array",
                 "minItems": 7,
