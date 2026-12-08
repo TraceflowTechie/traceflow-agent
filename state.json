@@ -1,11 +1,13 @@
 {
-  "next_subject_index": 1,
+  "next_subject_index": 2,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
       "Topics, partitions and offsets explained"
     ],
-    "confluent": [],
+    "confluent": [
+      "Confluent Platform vs Confluent Cloud vs Apache Kafka"
+    ],
     "kubernetes": [],
     "flink": []
   },
@@ -34,6 +36,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=OpZWUMELdz8"
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "at": "2026-12-08T05:20:17",
+      "subject": "confluent",
+      "episode": 1,
+      "topic": "Confluent Platform vs Confluent Cloud vs Apache Kafka",
+      "title": "Confluent Platform vs Confluent Cloud vs Apache Kafka: Which Should You Use?",
+      "dir": "out/2026-12-08_confluent_ep01",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=_VlSsl5wGkk"
       }
     }
   ]
