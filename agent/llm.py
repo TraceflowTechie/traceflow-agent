@@ -34,13 +34,16 @@ def structured(client, *, model: str, max_tokens: int, system: str, schema: dict
     """Returns (parsed_json, raw_text). Raises RuntimeError with a clear reason on refusal/truncation.
     If the model's thinking uses up the budget, retries once with double max_tokens (capped at 64k)."""
     for attempt in range(2):
-        resp = client.messages.create(
+        # Streaming is required by the SDK for large max_tokens (requests that may take > 10 minutes),
+        # and works for small ones too, so always stream and collect the final message.
+        with client.messages.stream(
             model=model,
             max_tokens=max_tokens,
             system=system,
             messages=messages,
             extra_body={"output_config": {"format": {"type": "json_schema", "schema": strict_schema(schema)}}},
-        )
+        ) as stream:
+            resp = stream.get_final_message()
         if resp.stop_reason != "max_tokens" or attempt == 1 or max_tokens >= 64000:
             break
         print(f"  (Claude needed more than {max_tokens} tokens; retrying with {min(max_tokens * 2, 64000)})")
