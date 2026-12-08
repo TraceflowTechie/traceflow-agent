@@ -106,9 +106,9 @@ class Curriculum:
     def save(self) -> None:
         self.state_path.write_text(json.dumps(self.state, indent=2))
 
-    def already_posted_today(self) -> bool:
+    def posts_today(self) -> int:
         today = date.today().isoformat()
-        return any(e["date"] == today and e.get("published") for e in self.state["episodes"])
+        return sum(1 for e in self.state["episodes"] if e["date"] == today and e.get("published"))
 
     def next_topic(self, subject: str | None = None) -> tuple[str, str | None, int]:
         """Returns (subject, topic_or_None, episode_number). None topic => let LLM pick."""

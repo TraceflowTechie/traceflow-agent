@@ -68,8 +68,9 @@ def enabled_platforms(cfg: dict, override: str | None) -> list[str]:
 def cmd_run(args) -> int:
     cfg = load_cfg()
     cur = Curriculum(ROOT / "state.json", cfg["subjects"])
-    if cur.already_posted_today() and not args.force and not args.dry_run:
-        print("Already published today — use --force to post another.")
+    per_day = int(cfg.get("posts_per_day", 1))
+    if cur.posts_today() >= per_day and not args.force and not args.dry_run:
+        print(f"Already published {per_day} episode(s) today (posts_per_day={per_day}) — use --force to post another.")
         return 0
 
     subject, topic, ep_no = cur.next_topic(args.subject)
@@ -138,7 +139,8 @@ def cmd_retry(args) -> int:
     ep_dir = Path(args.episode_dir).resolve()
     script = json.loads((ep_dir / "script.json").read_text())
     files = {"horizontal": ep_dir / "video_16x9.mp4", "vertical": ep_dir / "video_9x16.mp4",
-             "thumbnail": ep_dir / "thumbnail.jpg"}
+             "thumbnail": ep_dir / "thumbnail.jpg", "dir": ep_dir,
+             "short": ep_dir / "video_short.mp4" if (ep_dir / "video_short.mp4").exists() else None}
     results = publish_all(script, files, cfg, enabled_platforms(cfg, args.platforms), ep_dir)
     return 0 if all(r.get("ok") for r in results.values()) else 1
 

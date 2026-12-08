@@ -25,7 +25,9 @@ def run_qa(ep: Path, platforms: list[str] | None = None, ai: bool = True, ai_mod
 
     ep = Path(ep)
     std = load_standards()
-    platforms = platforms or list(std["outputs"])
+    platforms = list(platforms or [p for p in std["outputs"] if p != "youtube_short"])
+    if "youtube" in platforms and (ep / "video_short.mp4").exists():
+        platforms.append("youtube_short")
     c = Collector()
     cache: dict = {}
     for name in platforms:

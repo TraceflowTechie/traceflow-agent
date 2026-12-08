@@ -2,7 +2,9 @@ name: Daily tutorial (create → QA agent → publish)
 
 on:
   schedule:
-    - cron: "31 3 * * *"        # 03:31 UTC = 09:01 IST every day
+    # GitHub cron is UTC. IST = UTC + 5:30.
+    - cron: "31 3 * * *"        # 03:31 UTC = 09:01 IST
+    - cron: "1 13 * * *"        # 13:01 UTC = 18:31 IST
   workflow_dispatch:
     inputs:
       subject:
@@ -16,12 +18,14 @@ on:
 permissions:
   contents: write                # to commit state.json back
 
-concurrency: daily-tutorial
+concurrency:
+  group: daily-tutorial
+  cancel-in-progress: false      # a second run waits for the first instead of overlapping
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120           # room for one QA-driven rewrite + re-render
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,7 +67,8 @@ jobs:
           git config user.name  "techtube-bot"
           git config user.email "bot@users.noreply.github.com"
           git add state.json || true
-          git diff --cached --quiet || (git commit -m "chore: episode $(date -u +%F)" && git push)
+          git diff --cached --quiet || git commit -m "chore: episode $(date -u +%F' '%H:%M) UTC"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Keep the episode files (14 days)
         if: always()
         uses: actions/upload-artifact@v4

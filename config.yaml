@@ -6,7 +6,10 @@
 channel_name: "Traceflow"
 channel_handle: "Traceflow.in"         # shown on Reel slides next to the episode number
 
-# Subjects rotate one per day, in this order.
+# How many episodes may be published per calendar day (the schedule lives in .github/workflows/daily.yml).
+posts_per_day: 2
+
+# Subjects rotate one per episode, in this order.
 subjects:
   - kafka
   - confluent
@@ -32,7 +35,7 @@ tts:
   edge_voice: en-US-AndrewMultilingualNeural
   edge_fallback_voices: [en-US-AndrewNeural, en-US-GuyNeural]   # tried if the main voice fails
   edge_rate: "+5%"
-  edge_timeout_s: 90               # per scene; a stalled request is retried instead of hanging
+  edge_timeout_s: 60               # per request; a stalled request is killed and the next voice tried
   kokoro_voice: am_michael         # am_adam, am_eric, af_heart, af_bella, bm_george ...
   kokoro_speed: 1.05
   openai_voice: onyx
@@ -59,9 +62,14 @@ qa:
 platforms:
   youtube:
     enabled: true
-    privacy: unlisted          # public | unlisted | private  (switch to public after your first check)
+    privacy: public            # public | unlisted | private
     category_id: "28"          # Science & Technology
     contains_synthetic_media: true
+    chapters: true             # add 0:00-style chapters to the description
+    playlists: true            # add every episode to a per-subject playlist (created if missing)
+    playlist_title: "{subject} in 5 Minutes | Traceflow"
+    shorts: true               # also upload a <=60 s vertical teaser as a YouTube Short linking to the episode
+    short_max_s: 55
   facebook:
     enabled: false
     graph_version: v23.0

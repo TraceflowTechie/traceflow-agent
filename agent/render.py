@@ -865,6 +865,61 @@ def render_thumbnail(script: dict, theme: dict, ep_no: int, out: Path) -> Path:
     return out
 
 
+# ------------------------------------------------------------------ Shorts teaser
+def render_short(out_dir: Path, scenes: list[dict], script: dict, theme: dict, cfg: dict) -> Path | None:
+    """<=60 s vertical teaser: the Reel cut at a scene boundary (hook + first idea), then a 3 s end card
+    pointing to the full tutorial. Uploaded as a YouTube Short that links to the full video."""
+    src = out_dir / "video_9x16.mp4"
+    max_len = float(cfg["platforms"]["youtube"].get("short_max_s", 55))
+    ends = [s["end"] for s in scenes if s["end"] <= max_len]
+    cut = ends[-1] if ends and ends[-1] >= 20 else min(max_len, scenes[-1]["end"])
+    if cut < 10:
+        return None
+    # end card
+    W, H = 1080, 1920
+    card = background(theme, W, H).copy()
+    d = ImageDraw.Draw(card)
+    subj = SUBJECT_TITLES.get(script["subject"], script["subject"]).upper()
+    chip = pill(subj, font("xbold", 40), theme["accent"], theme["ink"], padx=34, pady=14)
+    card.alpha_composite(chip, ((W - chip.width) // 2, 420))
+    big = text_layer("Watch the *full 5-min* tutorial", font("xbold", 92), W - 200, theme["text"],
+                     theme["highlight"], "center")
+    card.alpha_composite(big, ((W - big.width) // 2, 560))
+    # play button (drawn, so no special glyph is needed)
+    cx, cy, r = W // 2, 560 + big.height + 170, 120
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgb(theme["highlight"]))
+    d.polygon([(cx - 38, cy - 60), (cx - 38, cy + 60), (cx + 66, cy)], fill=rgb(theme["ink"]))
+    sub = text_layer("Link in the description", font("bold", 50), W - 200, theme["muted"], theme["highlight"], "center")
+    card.alpha_composite(sub, ((W - sub.width) // 2, cy + r + 50))
+    if cfg.get("channel_handle"):
+        h = text_layer(cfg["channel_handle"], font("bold", 46), W - 200, theme["text"], theme["highlight"], "center")
+        card.alpha_composite(h, ((W - h.width) // 2, cy + r + 130))
+    end_png = out_dir / "short_end.png"
+    card.convert("RGB").save(end_png)
+    # spoken call to action over the end card (a silent end card is dead air -> swipe away)
+    cta_wav, _, _ = synthesize("Watch the full five minute tutorial. The link is in the description.",
+                               out_dir / "short_cta.wav", cfg)
+    end_len = max(3.0, _decode(cta_wav).shape[0] / 48000 + 0.6)
+    out = out_dir / "video_short.mp4"
+    fc = (f"[0:v]fps=30,format=yuv420p,setsar=1[v0];"
+          f"[1:v]fps=30,scale={W}:{H},format=yuv420p,setsar=1,fade=t=in:st=0:d=0.3[v1];"
+          f"[0:a]aresample=48000,afade=t=out:st={max(0, cut - 0.4):.2f}:d=0.4[a0];"
+          f"[2:a]aresample=48000,aformat=channel_layouts=stereo,adelay=150|150,apad,"
+          f"atrim=0:{end_len:.3f},loudnorm=I={cfg['video'].get('loudness_lufs', -14)}:TP=-1.5[a1];"
+          f"[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-t", f"{cut:.3f}", "-i", str(src),
+                    "-loop", "1", "-framerate", "30", "-t", f"{end_len:.3f}", "-i", str(end_png),
+                    "-i", str(cta_wav),
+                    "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+                    "-c:v", "libx264", "-profile:v", "high", "-preset", cfg["video"].get("preset", "veryfast"),
+                    "-crf", "20", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+                    "-color_trc", "bt709", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+                    "-movflags", "+faststart", str(out)], check=True)
+    end_png.unlink(missing_ok=True)
+    cta_wav.unlink(missing_ok=True)
+    return out
+
+
 # ------------------------------------------------------------------ main entry
 def build_video(script: dict, cfg: dict, ep_no: int, out_dir: Path, tts_engine: str | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -968,5 +1023,9 @@ def build_video(script: dict, cfg: dict, ep_no: int, out_dir: Path, tts_engine: 
         "total": total, "fps": fps, "tts_engines": sorted(engines),
         "scenes": [{k: v for k, v in s.items() if k != "words"} for s in scenes],
         "words": all_words}, indent=1))
+    short = None
+    if cfg["platforms"]["youtube"].get("shorts", True):
+        print("  rendering Shorts teaser…", flush=True)
+        short = render_short(out_dir, scenes, script, theme, cfg)
     return {"horizontal": outputs["h"], "vertical": outputs["v"], "thumbnail": thumb, "seconds": total,
-            "tts_engines": sorted(engines)}
+            "tts_engines": sorted(engines), "short": short, "dir": out_dir}
