@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 3,
+  "next_subject_index": 0,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -11,7 +11,9 @@
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes"
     ],
-    "flink": []
+    "flink": [
+      "What is Apache Flink? Stream processing fundamentals"
+    ]
   },
   "episodes": [
     {
@@ -64,6 +66,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=rVcWL1qn7RI"
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "at": "2026-12-09T10:05:01",
+      "subject": "flink",
+      "episode": 1,
+      "topic": "What is Apache Flink? Stream processing fundamentals",
+      "title": "What Is Apache Flink? Stream Processing Fundamentals Explained",
+      "dir": "out/2026-12-09_flink_ep01",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=2vsOjAKRVw8"
       }
     }
   ]
