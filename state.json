@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 2,
+  "next_subject_index": 3,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -8,7 +8,9 @@
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka"
     ],
-    "kubernetes": [],
+    "kubernetes": [
+      "Kubernetes architecture: control plane and nodes"
+    ],
     "flink": []
   },
   "episodes": [
@@ -49,6 +51,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=_VlSsl5wGkk"
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "at": "2026-12-09T05:17:36",
+      "subject": "kubernetes",
+      "episode": 1,
+      "topic": "Kubernetes architecture: control plane and nodes",
+      "title": "Kubernetes Architecture Explained: Control Plane & Nodes",
+      "dir": "out/2026-12-09_kubernetes_ep01",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=rVcWL1qn7RI"
       }
     }
   ]
