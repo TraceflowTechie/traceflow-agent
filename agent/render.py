@@ -294,7 +294,9 @@ def _bullet_cards(bullets, fmt, theme, top, checks=False):
 
 CODE_BG = (13, 17, 28)
 # Dracula, with comments brightened: the stock comment colour (#6272A4) is ~3.6:1 on this background.
-CODE_OVERRIDES = {"Comment": "#B4C0F0"}
+CODE_OVERRIDES = {"Comment": "#B4C0F0",
+                  "Output": "#C3CBEA",   # console output: light slate, distinct from white commands (stock is 2.1:1)
+                  "Prompt": "#50FA7B"}   # "$ " prompt in green so command lines stand out
 
 
 def _lum(c):
@@ -309,7 +311,28 @@ def contrast_ratio(a, b) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
+def _style_color(style, ttype) -> str:
+    """Colour for a token type. Newer Pygments lexers emit token types a style may not list
+    (e.g. YAML's Token.Literal.Scalar.Plain), so walk up to the nearest parent the style knows."""
+    t = ttype
+    while t is not None:
+        try:
+            c = style.style_for_token(t)["color"]
+            return "#" + (c or "F8F8F2")
+        except KeyError:
+            t = t.parent
+    return "#F8F8F2"
+
+
 def _tokenise(code: str, language: str | None):
+    try:
+        return _tokenise_inner(code, language)
+    except Exception as e:  # noqa: BLE001  - never let syntax colouring break a render
+        print(f"  (syntax colouring failed for {language!r}: {e}; showing plain text)", flush=True)
+        return [[("#F8F8F2", ln)] if ln else [] for ln in code.split("\n")]
+
+
+def _tokenise_inner(code: str, language: str | None):
     try:
         lexer = get_lexer_by_name(language or "text")
     except Exception:  # noqa: BLE001
@@ -320,7 +343,7 @@ def _tokenise(code: str, language: str | None):
         parts = str(ttype).split(".")
         col = next((CODE_OVERRIDES[p] for p in parts if p in CODE_OVERRIDES), None)
         if col is None:
-            col = "#" + (style.style_for_token(ttype)["color"] or "F8F8F2")
+            col = _style_color(style, ttype)
         for j, part in enumerate(val.split("\n")):
             if j > 0:
                 lines.append(cur)
@@ -400,7 +423,8 @@ def _code_card(code: str, language: str | None, fmt: str, theme: dict, top: int)
     cd = ImageDraw.Draw(card)
     for i, c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")):
         cd.ellipse([26 + i * 30, 21, 44 + i * 30, 39], fill=rgb(c))
-    names = {"bash": "terminal", "shell": "terminal", "console": "terminal", "yaml": "config.yaml",
+    names = {"bash": "terminal", "shell": "terminal", "console": "terminal", "text": "terminal", "sh": "terminal",
+             "shell-session": "terminal", "": "terminal", "yaml": "config.yaml",
              "java": "Main.java", "python": "app.py", "sql": "query.sql", "properties": "server.properties",
              "json": "config.json", "scala": "Job.scala", "go": "main.go"}
     lab = names.get((language or "").lower(), language or "code")
@@ -438,59 +462,126 @@ def _ranks(nodes, edges):
     return rank
 
 
-def _arrow_layer(p0, p1, color, label, lf, width=5):
-    """RGBA layer (cropped) with an arrow from p0 to p1 and an optional label pill. Returns (img, (x, y))."""
-    pad = 60 + (int(lf.getlength(label)) // 2 if label else 0)
-    x0, y0 = min(p0[0], p1[0]) - pad, min(p0[1], p1[1]) - pad
-    x1, y1 = max(p0[0], p1[0]) + pad, max(p0[1], p1[1]) + pad
-    img = Image.new("RGBA", (int(x1 - x0), int(y1 - y0)), (0, 0, 0, 0))
+def _crop(img: Image.Image, xy):
+    """Trim a layer to its visible pixels so layout boxes (safe-zone / overlap checks) are exact."""
+    bb = img.getbbox()
+    if not bb:
+        return img, xy
+    return img.crop(bb), (xy[0] + bb[0], xy[1] + bb[1])
+
+
+def _rects_hit(a, b, pad=6) -> bool:
+    return not (a[2] + pad <= b[0] or b[2] + pad <= a[0] or a[3] + pad <= b[1] or b[3] + pad <= a[1])
+
+
+def _path_layer(points, color, width=5, dashed=False):
+    """Arrow along a polyline (absolute coords). Returns a cropped (img, xy)."""
+    xs = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    x0, y0 = int(min(xs)) - 30, int(min(ys)) - 30
+    img = Image.new("RGBA", (int(max(xs)) - x0 + 30, int(max(ys)) - y0 + 30), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    a = (p0[0] - x0, p0[1] - y0)
-    b = (p1[0] - x0, p1[1] - y0)
-    d.line([a, b], fill=rgb(color) + (235,), width=width)
+    pts = [(p[0] - x0, p[1] - y0) for p in points]
+    col = rgb(color) + (235,)
+    for a, b in zip(pts, pts[1:]):
+        if dashed:
+            L = math.dist(a, b)
+            n = max(1, int(L // 22))
+            for k in range(0, n, 2):
+                t0, t1 = k / n, min(1, (k + 1) / n)
+                d.line([(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0),
+                        (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)], fill=col, width=width)
+        else:
+            d.line([a, b], fill=col, width=width, joint="curve")
+    a, b = pts[-2], pts[-1]
     ang = math.atan2(b[1] - a[1], b[0] - a[0])
     L, Wd = 24, 13
-    tip = b
-    left = (tip[0] - L * math.cos(ang) + Wd * math.sin(ang), tip[1] - L * math.sin(ang) - Wd * math.cos(ang))
-    right = (tip[0] - L * math.cos(ang) - Wd * math.sin(ang), tip[1] - L * math.sin(ang) + Wd * math.cos(ang))
-    d.polygon([tip, left, right], fill=rgb(color) + (255,))
-    if label:
-        tw = lf.getlength(label)
-        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        d.rounded_rectangle([mx - tw / 2 - 14, my - lf.size * 0.75, mx + tw / 2 + 14, my + lf.size * 0.75],
-                            lf.size // 2, fill=(10, 12, 24, 230), outline=rgb(color) + (200,), width=2)
-        d.text((mx - tw / 2, my - lf.size * 0.62), label, font=lf, fill=(255, 255, 255))
-    return img, (int(x0), int(y0))
+    left = (b[0] - L * math.cos(ang) + Wd * math.sin(ang), b[1] - L * math.sin(ang) - Wd * math.cos(ang))
+    right = (b[0] - L * math.cos(ang) - Wd * math.sin(ang), b[1] - L * math.sin(ang) + Wd * math.cos(ang))
+    d.polygon([b, left, right], fill=rgb(color) + (255,))
+    return _crop(img, (x0, y0))
+
+
+def _label_layer(text, lf, color, center):
+    tw = lf.getlength(text)
+    w, h = int(tw + 30), int(lf.size * 1.5)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], h // 2, fill=(10, 12, 24, 235), outline=rgb(color) + (210,), width=2)
+    d.text((15, (h - lf.size * 1.25) / 2), text, font=lf, fill=(255, 255, 255))
+    xy = (int(center[0] - w / 2), int(center[1] - h / 2))
+    return img, xy, [xy[0], xy[1], xy[0] + w, xy[1] + h]
+
+
+def _ranks(nodes, edges):
+    ids = [n["id"] for n in nodes]
+    rank = {i: 0 for i in ids}
+    for _ in range(len(ids)):
+        changed = False
+        for e in edges:
+            a, b = e.get("from"), e.get("to")
+            if a in rank and b in rank and a != b and rank[b] < rank[a] + 1 and rank[a] + 1 < len(ids):
+                rank[b] = rank[a] + 1
+                changed = True
+        if not changed:
+            break
+    # pull pure sources right next to their targets (e.g. kube-proxy -> Pod sits beside containerd,
+    # instead of in column 0 with a long arrow across the whole diagram)
+    for n in ids:
+        if any(e.get("to") == n for e in edges):
+            continue
+        succ = [rank[e["to"]] for e in edges if e.get("from") == n and e.get("to") in rank]
+        if succ:
+            rank[n] = max(rank[n], min(succ) - 1)
+    return rank
 
 
 def _diagram(sc, fmt, theme, top, words, dur, els):
+    """Layered diagram: ranks become columns (16:9) or rows (9:16).
+    - gaps are sized to fit edge labels; labels are placed where they hit no box and no other label
+    - edges between adjacent ranks are straight; others are routed around the boxes in a channel
+    """
     F = FORMATS[fmt]
     W = F["W"]
-    nodes = [n for n in (sc.get("nodes") or []) if n.get("id") and n.get("label")][:8]
-    edges = [e for e in (sc.get("edges") or []) if e.get("from") and e.get("to")][:10]
+    nodes = [n for n in (sc.get("nodes") or []) if n.get("id") and n.get("label")][:7]
+    ids = {n["id"] for n in nodes}
+    edges = [e for e in (sc.get("edges") or [])
+             if e.get("from") in ids and e.get("to") in ids and e["from"] != e["to"]][:9]
     if not nodes:
         return False
     rank = _ranks(nodes, edges)
     R = max(rank.values()) + 1
     cols = [[n for n in nodes if rank[n["id"]] == r] for r in range(R)]
+    per = max(len(c) for c in cols)
+    horizontal = fmt == "h"
+    ef = font("bold", 28)
+    routed = [e for e in edges if rank[e["to"]] != rank[e["from"]] + 1]
+    adjacent = [e for e in edges if rank[e["to"]] == rank[e["from"]] + 1]
+    chan = 70 + 26 * max(0, len(routed) - 1) if routed else 0       # space for routed edges
     area_x0, area_x1 = F["mx"], W - F["mx"]
     area_y0, area_y1 = top + 10, F["content_bottom"]
     aw, ah = area_x1 - area_x0, area_y1 - area_y0
-    horizontal = fmt == "h"
-    if horizontal:     # ranks are columns, left -> right
-        gap_r = 120
-        bw = min(440, (aw - gap_r * (R - 1)) // R)
-        per = max(len(c) for c in cols)
+    lab_w = max([ef.getlength((e.get("label") or "")[:16]) + 40 for e in adjacent if e.get("label")] or [0])
+    if horizontal:     # ranks are columns, left -> right; routed edges use a channel above the boxes
+        gap_r = int(min(max(120, lab_w + 24), 300))
+        bw = (aw - gap_r * (R - 1)) // R
+        if bw < 250:                                   # too tight: narrower gaps, labels may drop
+            gap_r = max(90, (aw - 250 * R) // max(1, R - 1))
+            bw = (aw - gap_r * (R - 1)) // R
+        bw = min(bw, 440)
+        area_y0 += chan
+        ah -= chan
         bh = min(190, (ah - 34 * (per - 1)) // per)
-    else:              # ranks are rows, top -> bottom
-        per = max(len(c) for c in cols)
+    else:              # ranks are rows, top -> bottom; routed edges use a channel on the left or right
+        area_x0 += chan
+        aw -= 2 * chan
         bw = min(460, (aw - 26 * (per - 1)) // per)
-        gap_r = 110
+        gap_r = 120
         bh = min(200, (ah - gap_r * (R - 1)) // R)
-        if bh < 110:  # many rows: tighten the gaps first, then shrink boxes so it always fits
-            gap_r = max(44, (ah - 110 * R) // max(1, R - 1))
+        if bh < 110:
+            gap_r = max(60, (ah - 110 * R) // max(1, R - 1))
             bh = min(200, (ah - gap_r * (R - 1)) // R)
-    # place boxes
+    # ---- place boxes
     pos = {}
     for r, col in enumerate(cols):
         n = len(col)
@@ -498,30 +589,30 @@ def _diagram(sc, fmt, theme, top, words, dur, els):
             if horizontal:
                 total_w = R * bw + (R - 1) * gap_r
                 x = area_x0 + (aw - total_w) // 2 + r * (bw + gap_r)
-                total_h = n * bh + (n - 1) * 30
-                y = area_y0 + (ah - total_h) // 2 + i * (bh + 30)
+                total_h = n * bh + (n - 1) * 34
+                y = area_y0 + (ah - total_h) // 2 + i * (bh + 34)
             else:
-                total_w = n * bw + (n - 1) * 30
-                x = area_x0 + (aw - total_w) // 2 + i * (bw + 30)
+                total_w = n * bw + (n - 1) * 26
+                x = area_x0 + (aw - total_w) // 2 + i * (bw + 26)
                 total_h = R * bh + (R - 1) * gap_r
                 y = area_y0 + max(0, (ah - total_h) // 2) + r * (bh + gap_r)
             pos[node["id"]] = (x, y)
-    # node visuals
+    rects = {k: [x, y, x + bw, y + bh] for k, (x, y) in pos.items()}
+    # ---- reveal timing: sources first, synced to narration where later
     times = reveal_times([n["label"] + " " + n.get("sub", "") for n in nodes], words, dur)
-    # reveal in rank order (sources first) but keep narration sync where it is later
     order = sorted(range(len(nodes)), key=lambda i: (rank[nodes[i]["id"]], i))
     t_prev, node_t = 0.25, {}
     for i in order:
         t = max(times[i], t_prev + 0.35)
         node_t[nodes[i]["id"]] = min(t, LEAD + dur - 0.8)
         t_prev = node_t[nodes[i]["id"]]
-    min_px = 99
-    for i, node in enumerate(nodes):
+    # ---- node boxes
+    for node in nodes:
         x, y = pos[node["id"]]
         box = rounded((bw, bh), 26, rgb(theme["accent"]) + (46,), outline=rgb(theme["accent"]) + (255,), width=4)
         bd = ImageDraw.Draw(box)
         sub = node.get("sub") or ""
-        if bh < 100:  # short boxes (many rows): label only, so text never spills out of the box
+        if bh < 100:
             sub = ""
         for size in range(56 if horizontal else 50, 27, -2):
             lfnt = font("xbold", size)
@@ -536,24 +627,90 @@ def _diagram(sc, fmt, theme, top, words, dur, els):
         if sub:
             bd.text(((bw - sfnt.getlength(sub)) / 2, ty + lfnt.size * 1.2), sub, font=sfnt,
                     fill=rgb(theme["highlight"]))
-        min_px = min(min_px, sfnt.size if sub else lfnt.size)
         els.append(Element(box, (x, y), node_t[node["id"]], "pop", "diagram_node", theme["text"],
                            sfnt.size if sub else lfnt.size))
-    # edges
-    ef = font("bold", 30)
-    for e in edges:
-        if e["from"] not in pos or e["to"] not in pos:
-            continue
-        (ax, ay), (bx, by) = pos[e["from"]], pos[e["to"]]
-        if horizontal:
-            p0 = (ax + bw + 6, ay + bh / 2)
-            p1 = (bx - 8, by + bh / 2) if bx > ax else (bx + bw / 2, by - 8 if by > ay else by + bh + 8)
+    # ---- edges
+    placed = []   # label rects already used
+    out_count = {k: 0 for k in ids}
+    in_count = {k: 0 for k in ids}
+    out_total = {k: sum(1 for e in adjacent if e["from"] == k) for k in ids}
+    in_total = {k: sum(1 for e in adjacent if e["to"] == k) for k in ids}
+    color = theme["highlight"]
+
+    def place_label(text, seg_a, seg_b):
+        """Try positions along the segment; keep the first that hits no box and no other label."""
+        if not text:
+            return None
+        for t in (0.5, 0.4, 0.6, 0.3, 0.7):
+            c = (seg_a[0] + (seg_b[0] - seg_a[0]) * t, seg_a[1] + (seg_b[1] - seg_a[1]) * t)
+            img, xy, r = _label_layer(text, ef, color, c)
+            inside = F["mx"] - 40 <= r[0] and r[2] <= W - F["mx"] + 40 and r[3] <= F["content_bottom"]
+            if inside and not any(_rects_hit(r, b) for b in rects.values()) and not any(_rects_hit(r, p) for p in placed):
+                placed.append(r)
+                return img, xy
+        return None
+
+    for e in adjacent:
+        a, b = e["from"], e["to"]
+        (ax, ay), (bx, by) = pos[a], pos[b]
+        out_count[a] += 1
+        in_count[b] += 1
+        if horizontal:   # spread ports along the right/left sides so fan-outs don't converge on one point
+            p0 = (ax + bw + 4, ay + bh * out_count[a] / (out_total[a] + 1))
+            p1 = (bx - 6, by + bh * in_count[b] / (in_total[b] + 1))
         else:
-            p0 = (ax + bw / 2, ay + bh + 6)
-            p1 = (bx + bw / 2, by - 8) if by > ay else (bx - 8 if bx > ax else bx + bw + 8, by + bh / 2)
-        img, xy = _arrow_layer(p0, p1, theme["highlight"], (e.get("label") or "")[:18], ef)
-        t = max(node_t[e["from"]], node_t[e["to"]]) + 0.15
-        els.append(Element(img, xy, t, "fade", "diagram_edge", "#FFFFFF", ef.size if e.get("label") else 0))
+            p0 = (ax + bw * out_count[a] / (out_total[a] + 1), ay + bh + 4)
+            p1 = (bx + bw * in_count[b] / (in_total[b] + 1), by - 6)
+        img, xy = _path_layer([p0, p1], color)
+        t = max(node_t[a], node_t[b]) + 0.15
+        els.append(Element(img, xy, t, "fade", "diagram_edge", "#FFFFFF", 0))
+        lab = place_label((e.get("label") or "")[:16], p0, p1)
+        if lab:
+            els.append(Element(lab[0], lab[1], t + 0.1, "fade", "diagram_label", "#FFFFFF", ef.size))
+    for k, e in enumerate(routed):
+        a, b = e["from"], e["to"]
+        ra, rb = rects[a], rects[b]
+        off = 22 + 26 * k
+        if horizontal:
+            # leave via the side of the column that has no other box in the way (top channel or bottom channel)
+            def clear(r, up):
+                return not any(o is not r and o[0] == r[0] and ((o[3] <= r[1]) if up else (o[1] >= r[3]))
+                               for o in rects.values())
+            up = clear(ra, True) and clear(rb, True)
+            if not up and not (clear(ra, False) and clear(rb, False)):
+                up = True   # both blocked (rare): fall back to the top channel
+            if up:
+                cy = min(r[1] for r in rects.values()) - off
+                ya, yb = ra[1] - 4, rb[1] - 6
+            else:
+                cy = min(F["content_bottom"] - 8, max(r[3] for r in rects.values()) + off)
+                ya, yb = ra[3] + 4, rb[3] + 6
+            pts = [((ra[0] + ra[2]) / 2 + 14, ya), ((ra[0] + ra[2]) / 2 + 14, cy),
+                   ((rb[0] + rb[2]) / 2 - 14, cy), ((rb[0] + rb[2]) / 2 - 14, yb)]
+            seg = (pts[1], pts[2])
+        else:
+            # leave via the side of the row that has no other box in the way (right channel or left channel)
+            def clear_side(r, right):
+                return not any(o is not r and o[1] == r[1] and ((o[0] >= r[2]) if right else (o[2] <= r[0]))
+                               for o in rects.values())
+            right = clear_side(ra, True) and clear_side(rb, True)
+            if not right and not (clear_side(ra, False) and clear_side(rb, False)):
+                right = True
+            if right:
+                cx = max(r[2] for r in rects.values()) + off
+                xa, xb = ra[2] + 4, rb[2] + 6
+            else:
+                cx = min(r[0] for r in rects.values()) - off
+                xa, xb = ra[0] - 4, rb[0] - 6
+            pts = [(xa, (ra[1] + ra[3]) / 2 - 10), (cx, (ra[1] + ra[3]) / 2 - 10),
+                   (cx, (rb[1] + rb[3]) / 2 + 10), (xb, (rb[1] + rb[3]) / 2 + 10)]
+            seg = (pts[1], pts[2])
+        img, xy = _path_layer(pts, color, dashed=rank[b] <= rank[a])
+        t = max(node_t[a], node_t[b]) + 0.15
+        els.append(Element(img, xy, t, "fade", "diagram_edge", "#FFFFFF", 0))
+        lab = place_label((e.get("label") or "")[:16], *seg)
+        if lab:
+            els.append(Element(lab[0], lab[1], t + 0.1, "fade", "diagram_label", "#FFFFFF", ef.size))
     return True
 
 
@@ -594,7 +751,7 @@ def layout_scene(sc: dict, script: dict, fmt: str, theme: dict, ep_no: int, hand
     if kind == "code" and sc.get("code"):
         card, lines, size, min_cr = _code_card(sc["code"], sc.get("language"), fmt, theme, top)
         x0 = F["mx"]
-        top += max(0, (F["content_bottom"] - top - card.height) // (2 if fmt == "v" else 3))
+        top += max(0, (F["content_bottom"] - top - card.height) // 2)
         els.append(Element(card, (x0, top), 0.25, "up", "code_card", "#F8F8F2", size,
                            {"min_token_contrast": min_cr}))
         real = [l for l in lines]
@@ -617,7 +774,7 @@ def layout_scene(sc: dict, script: dict, fmt: str, theme: dict, ep_no: int, hand
         bullets = [b if len(b) <= 60 else b[:57].rsplit(" ", 1)[0] + "…" for b in bullets]
     checks = kind == "summary"
     if kind == "summary":
-        reserve = 120
+        reserve = 230 if (script.get("next_up") or "").strip() else 120   # CTA (+ NEXT pill) below the cards
         F_cb = F["content_bottom"]
         FORMATS[fmt]["content_bottom"] = F_cb - reserve
         cards, gap, size = _bullet_cards(bullets, fmt, theme, top, checks=True)
@@ -627,17 +784,27 @@ def layout_scene(sc: dict, script: dict, fmt: str, theme: dict, ep_no: int, hand
     times = reveal_times(bullets, words, dur)
     y = top
     if cards:
-        block = sum(c.height for c in cards) + gap * (len(cards) - 1) + (140 if kind == "summary" else 0)
-        y = top + max(0, (F["content_bottom"] - top - block) // (2 if fmt == "v" else 3))
+        block = sum(c.height for c in cards) + gap * (len(cards) - 1) + ((250 if (script.get("next_up") or "").strip() else 140) if kind == "summary" else 0)
+        y = top + max(0, (F["content_bottom"] - top - block) // 2)
     for card, t in zip(cards, times):
         els.append(Element(card, (F["mx"], y), t, "left", "bullet", theme["text"], size))
         y += card.height + gap
     if kind == "summary":
+        t_cta = max(times[-1] + 0.8 if times else 1.0, dur * 0.6)
+        nxt = (script.get("next_up") or "").strip()
         cta = pill("FOLLOW FOR A NEW TUTORIAL EVERY DAY", font("xbold", 30 if fmt == "h" else 28),
                    theme["highlight"], theme["ink"], padx=34, pady=16)
         cy = min(y + 20, F["content_bottom"] - cta.height)
-        els.append(Element(cta, ((W - cta.width) // 2, cy), max(times[-1] + 0.8 if times else 1.0, dur * 0.6),
-                           "pop", "cta", theme["ink"], 30))
+        if nxt:
+            nf = font("bold", 30 if fmt == "h" else 30)
+            label = "NEXT: " + nxt
+            while nf.getlength(label) > W - 2 * F["mx"] - 80 and len(label) > 12:
+                label = label[:-2].rstrip() + "…" if not label.endswith("…") else label[:-3].rstrip() + "…"
+            nx = pill(label, nf, "#FFFFFF", theme["ink"], padx=30, pady=12)
+            cy = min(cy, F["content_bottom"] - cta.height - nx.height - 18)
+            els.append(Element(nx, ((W - nx.width) // 2, cy + cta.height + 18), t_cta + 0.4, "up", "next_up",
+                               theme["ink"], 30))
+        els.append(Element(cta, ((W - cta.width) // 2, cy), t_cta, "pop", "cta", theme["ink"], 30))
     return L
 
 
@@ -833,12 +1000,34 @@ def render_thumbnail(script: dict, theme: dict, ep_no: int, out: Path) -> Path:
     """Bold, readable-at-phone-size thumbnail: subject chip, a 2-4 line hook, EP + 5 MIN badges."""
     W, H = 1280, 720
     img = background(theme, W, H).copy()
-    # big soft accent ring on the right for depth
-    ring = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(ring)
-    rd.ellipse([W - 430, 120, W + 170, 720], outline=rgb(theme["accent"]) + (150,), width=40)
-    rd.ellipse([W - 330, 220, W + 70, 620], fill=rgb(theme["glow1"]) + (70,))
-    img.alpha_composite(ring.filter(ImageFilter.GaussianBlur(4)))
+    # relevant visual on the right: a mini version of the episode's first diagram (up to 3 boxes)
+    dg = next((sc for sc in script["scenes"] if sc.get("kind") == "diagram" and sc.get("nodes")), None)
+    hook_w = 1080
+    if dg:
+        nodes = dg["nodes"][:3]
+        bf = font("xbold", 40)
+        bw = int(min(400, max(bf.getlength(n["label"]) for n in nodes) + 70))
+        bh, gap = 96, 54
+        total = len(nodes) * bh + (len(nodes) - 1) * gap
+        x0, y0 = W - bw - 56, (H - total) // 2 + 20
+        mini = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        md = ImageDraw.Draw(mini)
+        for i, n in enumerate(nodes):
+            y = y0 + i * (bh + gap)
+            md.rounded_rectangle([x0, y, x0 + bw, y + bh], 22, fill=rgb(theme["accent"]) + (70,),
+                                 outline=rgb(theme["accent"]) + (255,), width=5)
+            lf = bf
+            while lf.getlength(n["label"]) > bw - 30 and lf.size > 26:
+                lf = font("xbold", lf.size - 2)
+            md.text((x0 + (bw - lf.getlength(n["label"])) / 2, y + (bh - lf.size * 1.25) / 2), n["label"],
+                    font=lf, fill=rgb(theme["text"]))
+            if i < len(nodes) - 1:
+                cx = x0 + bw // 2
+                md.line([(cx, y + bh + 6), (cx, y + bh + gap - 14)], fill=rgb(theme["highlight"]), width=6)
+                md.polygon([(cx - 14, y + bh + gap - 18), (cx + 14, y + bh + gap - 18), (cx, y + bh + gap - 4)],
+                           fill=rgb(theme["highlight"]))
+        img.alpha_composite(mini)
+        hook_w = x0 - 48 - 40
     subj = SUBJECT_TITLES.get(script["subject"], script["subject"]).upper()
     chip = pill(subj, font("xbold", 38), theme["accent"], theme["ink"], padx=30, pady=12)
     img.alpha_composite(chip, (60, 50))
@@ -851,10 +1040,10 @@ def render_thumbnail(script: dict, theme: dict, ep_no: int, out: Path) -> Path:
     size = 132
     while size > 70:
         f = font("xbold", size)
-        if len(wrap_rich(parse_rich(hook), f, 1080)) <= 3:
+        if len(wrap_rich(parse_rich(hook), f, hook_w)) <= 3:
             break
         size -= 6
-    txt = text_layer(hook, font("xbold", size), 1080, theme["text"], theme["highlight"], line_h=1.08)
+    txt = text_layer(hook, font("xbold", size), hook_w, theme["text"], theme["highlight"], line_h=1.08)
     ty = 50 + chip.height + max(20, (H - 160 - chip.height - txt.height) // 2)
     img.alpha_composite(txt, (48, ty))
     ep = pill(f"EP {ep_no:02d}", font("xbold", 42), theme["highlight"], theme["ink"], padx=28, pady=12)
