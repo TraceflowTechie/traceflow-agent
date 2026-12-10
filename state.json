@@ -1,9 +1,10 @@
 {
-  "next_subject_index": 0,
+  "next_subject_index": 1,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
-      "Topics, partitions and offsets explained"
+      "Topics, partitions and offsets explained",
+      "Producers: keys, partitioning and acks"
     ],
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka"
@@ -79,6 +80,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=2vsOjAKRVw8"
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "at": "2026-12-10T05:30:00",
+      "subject": "kafka",
+      "episode": 3,
+      "topic": "Producers: keys, partitioning and acks",
+      "title": "Kafka Producers Explained: Keys, Partitions & Acks",
+      "dir": "out/2026-12-10_kafka_ep03",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=jUXd4FRC3X0"
       }
     }
   ]
