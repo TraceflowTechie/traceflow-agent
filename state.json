@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 1,
+  "next_subject_index": 2,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -7,7 +7,8 @@
       "Producers: keys, partitioning and acks"
     ],
     "confluent": [
-      "Confluent Platform vs Confluent Cloud vs Apache Kafka"
+      "Confluent Platform vs Confluent Cloud vs Apache Kafka",
+      "Getting started with Confluent Cloud: clusters, environments, API keys"
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes"
@@ -93,6 +94,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=jUXd4FRC3X0"
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "at": "2026-12-10T15:20:01",
+      "subject": "confluent",
+      "episode": 2,
+      "topic": "Getting started with Confluent Cloud: clusters, environments, API keys",
+      "title": "Confluent Cloud Setup: Clusters, Environments & API Keys",
+      "dir": "out/2026-12-10_confluent_ep02",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=HJE1wpYLsfg"
       }
     }
   ]
