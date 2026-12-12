@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 2,
+  "next_subject_index": 3,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -11,7 +11,8 @@
       "Getting started with Confluent Cloud: clusters, environments, API keys"
     ],
     "kubernetes": [
-      "Kubernetes architecture: control plane and nodes"
+      "Kubernetes architecture: control plane and nodes",
+      "Pods, ReplicaSets and Deployments"
     ],
     "flink": [
       "What is Apache Flink? Stream processing fundamentals"
@@ -107,6 +108,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=HJE1wpYLsfg"
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "at": "2026-12-12T14:44:05",
+      "subject": "kubernetes",
+      "episode": 2,
+      "topic": "Pods, ReplicaSets and Deployments",
+      "title": "Kubernetes Deployments Explained: Pods & ReplicaSets",
+      "dir": "out/2026-12-12_kubernetes_ep02",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=132uRSpiCBw"
       }
     }
   ]
