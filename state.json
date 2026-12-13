@@ -1,10 +1,11 @@
 {
-  "next_subject_index": 0,
+  "next_subject_index": 1,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
       "Topics, partitions and offsets explained",
-      "Producers: keys, partitioning and acks"
+      "Producers: keys, partitioning and acks",
+      "Consumers and consumer groups"
     ],
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
@@ -135,6 +136,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=LUIb8WIoceM"
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "at": "2026-12-13T14:33:42",
+      "subject": "kafka",
+      "episode": 4,
+      "topic": "Consumers and consumer groups",
+      "title": "Kafka Consumer Groups Explained: Offsets & Rebalancing",
+      "dir": "out/2026-12-13_kafka_ep04",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=sfEQNweGAAY"
       }
     }
   ]
