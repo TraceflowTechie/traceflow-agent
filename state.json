@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 3,
+  "next_subject_index": 0,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -15,7 +15,8 @@
       "Pods, ReplicaSets and Deployments"
     ],
     "flink": [
-      "What is Apache Flink? Stream processing fundamentals"
+      "What is Apache Flink? Stream processing fundamentals",
+      "Flink architecture: JobManager, TaskManagers and slots"
     ]
   },
   "episodes": [
@@ -121,6 +122,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=132uRSpiCBw"
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "at": "2026-12-13T05:50:00",
+      "subject": "flink",
+      "episode": 2,
+      "topic": "Flink architecture: JobManager, TaskManagers and slots",
+      "title": "Flink Architecture Explained: JobManager, TaskManagers & Slots",
+      "dir": "out/2026-12-13_flink_ep02",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=LUIb8WIoceM"
       }
     }
   ]
