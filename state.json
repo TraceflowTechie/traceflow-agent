@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 2,
+  "next_subject_index": 3,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -14,7 +14,8 @@
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
-      "Pods, ReplicaSets and Deployments"
+      "Pods, ReplicaSets and Deployments",
+      "Services: ClusterIP, NodePort, LoadBalancer"
     ],
     "flink": [
       "What is Apache Flink? Stream processing fundamentals",
@@ -163,6 +164,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=zFzcxvbIZgk"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "at": "2026-12-14T14:59:52",
+      "subject": "kubernetes",
+      "episode": 3,
+      "topic": "Services: ClusterIP, NodePort, LoadBalancer",
+      "title": "Kubernetes Services Explained: ClusterIP, NodePort, LoadBalancer",
+      "dir": "out/2026-12-14_kubernetes_ep03",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=7pkPufPaBiM"
       }
     }
   ]
