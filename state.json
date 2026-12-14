@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 1,
+  "next_subject_index": 2,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -9,7 +9,8 @@
     ],
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
-      "Getting started with Confluent Cloud: clusters, environments, API keys"
+      "Getting started with Confluent Cloud: clusters, environments, API keys",
+      "Schema Registry: Avro, Protobuf and JSON Schema"
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
@@ -149,6 +150,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=sfEQNweGAAY"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "at": "2026-12-14T05:35:15",
+      "subject": "confluent",
+      "episode": 3,
+      "topic": "Schema Registry: Avro, Protobuf and JSON Schema",
+      "title": "Kafka Schema Registry Explained: Avro, Protobuf & JSON Schema",
+      "dir": "out/2026-12-14_confluent_ep03",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=zFzcxvbIZgk"
       }
     }
   ]
