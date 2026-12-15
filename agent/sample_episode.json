@@ -26,7 +26,7 @@
   "scenes": [
     {
       "kind": "title",
-      "heading": "Kafka *Partitions* & Offsets",
+      "heading": "Where do Kafka *events* actually live?",
       "bullets": [
         "Apache Kafka in 5 minutes"
       ],
@@ -174,8 +174,8 @@
     {
       "kind": "code",
       "heading": "Check consumer *lag*",
-      "language": "bash",
-      "code": "kafka-consumer-groups.sh \\\n  --bootstrap-server localhost:9092 \\\n  --describe --group billing\n\n# PARTITION  CURRENT  END   LAG\n# 0          1200     1250  50\n# 1          980      980   0",
+      "language": "console",
+      "code": "$ kafka-consumer-groups.sh \\\n    --bootstrap-server localhost:9092 \\\n    --describe --group billing\n\nGROUP    PARTITION  CURRENT  END   LAG\nbilling  0          1200     1250  50\nbilling  1          980      980   0",
       "narration": "To see this in action, run kafka consumer groups dot s h with describe and your group name. For each partition you get the current committed offset, the log end offset, and the difference between them, which is the lag. Here partition zero is fifty events behind, and partition one is fully caught up. Lag is the single most important metric to alert on."
     },
     {

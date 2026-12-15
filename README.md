@@ -55,7 +55,7 @@ Turn any platform off in `config.yaml` (`enabled: false`).
 
 ## 3. Schedule it daily
 
-**GitHub Actions (recommended, free):** push this folder to a **private** repo, add the secrets, done. `.github/workflows/daily.yml` runs **twice a day, at 09:01 and 18:31 IST** (change the two `cron` lines; GitHub cron is UTC), `posts_per_day` in `config.yaml` caps how many episodes go out per day, commits `state.json` back, and keeps the videos as build artifacts for 14 days. Use *Actions → Daily tutorial → Run workflow* to trigger it manually or force a subject / dry run.
+**GitHub Actions (recommended, free):** push this folder to a **private** repo, add the secrets, done. `.github/workflows/daily.yml` runs **once a day at 18:47 IST** (plus a 21:17 IST catch-up that only posts if GitHub dropped the run) (change the two `cron` lines; GitHub cron is UTC), `posts_per_day` in `config.yaml` caps how many episodes go out per day, commits `state.json` back, and keeps the videos as build artifacts for 14 days. Use *Actions → Daily tutorial → Run workflow* to trigger it manually or force a subject / dry run.
 
 **Your own server (cron):**
 ```cron

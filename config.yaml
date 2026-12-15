@@ -7,7 +7,10 @@ channel_name: "Traceflow"
 channel_handle: "Traceflow.in"         # shown on Reel slides next to the episode number
 
 # How many episodes may be published per calendar day (the schedule lives in .github/workflows/daily.yml).
-posts_per_day: 2
+posts_per_day: 1
+
+# Pick each episode's topic from real YouTube search suggestions (falls back to the syllabus).
+search_topics: true
 
 # Subjects rotate one per episode, in this order.
 subjects:
@@ -62,7 +65,7 @@ qa:
 platforms:
   youtube:
     enabled: true
-    privacy: public          # public | unlisted | private  (switch to public after your first check)
+    privacy: public            # public | unlisted | private
     category_id: "28"          # Science & Technology
     contains_synthetic_media: true
     chapters: true             # add 0:00-style chapters to the description
