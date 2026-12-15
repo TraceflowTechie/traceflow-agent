@@ -3,8 +3,10 @@ name: Daily tutorial (create → QA agent → publish)
 on:
   schedule:
     # GitHub cron is UTC. IST = UTC + 5:30.
-    - cron: "31 3 * * *"        # 03:31 UTC = 09:01 IST
-    - cron: "1 13 * * *"        # 13:01 UTC = 18:31 IST
+    # Avoid minutes near :00 - GitHub delays or even drops scheduled runs at the start of the hour.
+    - cron: "17 13 * * *"       # 13:17 UTC = 18:47 IST (8:17 AM US Eastern)  daily episode
+    - cron: "47 15 * * *"       # 15:47 UTC = 21:17 IST  catch-up: posts only if the run above was dropped
+                                #   (posts_per_day caps it, so on normal days it exits in about a minute)
   workflow_dispatch:
     inputs:
       subject:

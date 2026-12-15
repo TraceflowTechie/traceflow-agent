@@ -996,8 +996,35 @@ def master_audio(clips: list[tuple[float, Path]], total: float, out: Path, cfg: 
 
 
 # ------------------------------------------------------------------ thumbnail
+def _fit_font(text: str, max_w: int, start: int, minimum: int, kind="xbold"):
+    size = start
+    while size > minimum and font(kind, size).getlength(text) > max_w:
+        size -= 4
+    return font(kind, size)
+
+
+def _thumb_hook(img, hook, theme, box, max_lines=2, start=120):
+    """Bold hook text (highlighted punch word) centred in box=(x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = box
+    if "*" not in hook:
+        ws = hook.split()
+        if ws:
+            k = max(range(len(ws)), key=lambda i: len(ws[i]))
+            ws[k] = f"*{ws[k]}*"
+            hook = " ".join(ws)
+    size = start
+    while size > 56:
+        if len(wrap_rich(parse_rich(hook), font("xbold", size), x1 - x0)) <= max_lines:
+            break
+        size -= 6
+    txt = text_layer(hook, font("xbold", size), x1 - x0, theme["text"], theme["highlight"], "center", line_h=1.05)
+    img.alpha_composite(txt, (x0 + (x1 - x0 - txt.width) // 2, y0 + max(0, (y1 - y0 - txt.height) // 2)))
+
+
 def render_thumbnail(script: dict, theme: dict, ep_no: int, out: Path) -> Path:
-    """Bold, readable-at-phone-size thumbnail: subject chip, a 2-4 line hook, EP + 5 MIN badges."""
+    """Thumbnail layout depends on the video format, so consecutive videos don't look interchangeable:
+    comparison -> split screen 'A VS B'; problem -> red symptom box -> green fix box;
+    concept/howto -> big hook + mini diagram."""
     W, H = 1280, 720
     img = background(theme, W, H).copy()
     # relevant visual on the right: a mini version of the episode's first diagram (up to 3 boxes)
@@ -1029,8 +1056,6 @@ def render_thumbnail(script: dict, theme: dict, ep_no: int, out: Path) -> Path:
         img.alpha_composite(mini)
         hook_w = x0 - 48 - 40
     subj = SUBJECT_TITLES.get(script["subject"], script["subject"]).upper()
-    chip = pill(subj, font("xbold", 38), theme["accent"], theme["ink"], padx=30, pady=12)
-    img.alpha_composite(chip, (60, 50))
     hook = script.get("hook") or script["title"]
     if "*" not in hook:  # highlight the longest word if none marked
         ws = hook.split()

@@ -85,8 +85,19 @@ def cmd_run(args) -> int:
         script = sample_script(subject)
         topic = script["topic"]
     else:
-        script = write_script(cfg, subject, topic, ep_no, cur.history(subject))
-    topic = topic or script["topic"]
+        ideas = []
+        if cfg.get("search_topics", True):
+            from .topics import topic_ideas
+            ideas = topic_ideas(subject)
+            print(f"  topic ideas from YouTube search: {len(ideas)}"
+                  + (f" (e.g. {', '.join(ideas[:3])})" if ideas else " (unavailable, using syllabus)"), flush=True)
+        script = write_script(cfg, subject, topic, ep_no, cur.history(subject), ideas=ideas)
+    topic = script.get("topic") or topic          # record what was actually covered
+    # Recap-slide teaser: the subject rotation is predictable, the next topic within it is not.
+    from .curriculum import SUBJECT_TITLES
+    subs = cfg["subjects"]
+    nxt = subs[(cur.state["next_subject_index"] + 1) % len(subs)] if args.subject is None else None
+    script["next_up"] = f"{SUBJECT_TITLES.get(nxt, nxt)}, tomorrow" if nxt else ""
     print(f"  script: \"{script['title']}\" — {len(script['scenes'])} scenes, {word_count(script)} words")
 
     slug = re.sub(r"[^a-z0-9]+", "-", subject.lower())
@@ -109,7 +120,8 @@ def cmd_run(args) -> int:
             if report["verdict"] == "PASS" or args.offline or attempt == qa.get("max_regenerations", 1):
                 break
             print("  QA failed — rewriting the episode with the reviewer's feedback…")
-            script = write_script(cfg, subject, topic, ep_no, cur.history(subject), feedback=report["feedback"])
+            script = write_script(cfg, subject, topic, ep_no, cur.history(subject), feedback=report["feedback"],
+                                  ideas=[script["topic"]])
             (ep_dir / "script.json").write_text(json.dumps(script, indent=2))
             files = build_video(script, cfg, ep_no, ep_dir, tts_engine=args.tts)
         if report["verdict"] != "PASS" and qa.get("block_on_fail", True):

@@ -130,7 +130,7 @@ def publish(script: dict, files: dict, cfg: dict, caption_fn) -> dict:
     short = files.get("short")
     if pc.get("shorts", True) and short and Path(short).exists():
         try:
-            hook = _clean(script.get("hook") or script["title"])
+            hook = _clean(script["scenes"][0].get("heading") or script.get("hook") or script["title"])
             tags = " ".join("#" + re.sub(r"\W", "", h) for h in script["hashtags"][:3])
             sid = _upload(yt, Path(short), {
                 "snippet": {
