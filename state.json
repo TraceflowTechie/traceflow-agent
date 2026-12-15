@@ -1,15 +1,28 @@
 {
-  "next_subject_index": 2,
+  "next_subject_index": 1,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
-      "Topics, partitions and offsets explained"
+      "Topics, partitions and offsets explained",
+      "Producers: keys, partitioning and acks",
+      "Consumers and consumer groups",
+      "Brokers, replication, ISR and leader election"
     ],
     "confluent": [
-      "Confluent Platform vs Confluent Cloud vs Apache Kafka"
+      "Confluent Platform vs Confluent Cloud vs Apache Kafka",
+      "Getting started with Confluent Cloud: clusters, environments, API keys",
+      "Schema Registry: Avro, Protobuf and JSON Schema"
     ],
-    "kubernetes": [],
-    "flink": []
+    "kubernetes": [
+      "Kubernetes architecture: control plane and nodes",
+      "Pods, ReplicaSets and Deployments",
+      "Services: ClusterIP, NodePort, LoadBalancer"
+    ],
+    "flink": [
+      "What is Apache Flink? Stream processing fundamentals",
+      "Flink architecture: JobManager, TaskManagers and slots",
+      "DataStream API: sources, transformations, sinks"
+    ]
   },
   "episodes": [
     {
@@ -49,6 +62,149 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=_VlSsl5wGkk"
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "at": "2026-12-09T05:17:36",
+      "subject": "kubernetes",
+      "episode": 1,
+      "topic": "Kubernetes architecture: control plane and nodes",
+      "title": "Kubernetes Architecture Explained: Control Plane & Nodes",
+      "dir": "out/2026-12-09_kubernetes_ep01",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=rVcWL1qn7RI"
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "at": "2026-12-09T10:05:01",
+      "subject": "flink",
+      "episode": 1,
+      "topic": "What is Apache Flink? Stream processing fundamentals",
+      "title": "What Is Apache Flink? Stream Processing Fundamentals Explained",
+      "dir": "out/2026-12-09_flink_ep01",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=2vsOjAKRVw8"
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "at": "2026-12-10T05:30:00",
+      "subject": "kafka",
+      "episode": 3,
+      "topic": "Producers: keys, partitioning and acks",
+      "title": "Kafka Producers Explained: Keys, Partitions & Acks",
+      "dir": "out/2026-12-10_kafka_ep03",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=jUXd4FRC3X0"
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "at": "2026-12-10T15:20:01",
+      "subject": "confluent",
+      "episode": 2,
+      "topic": "Getting started with Confluent Cloud: clusters, environments, API keys",
+      "title": "Confluent Cloud Setup: Clusters, Environments & API Keys",
+      "dir": "out/2026-12-10_confluent_ep02",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=HJE1wpYLsfg"
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "at": "2026-12-12T14:44:05",
+      "subject": "kubernetes",
+      "episode": 2,
+      "topic": "Pods, ReplicaSets and Deployments",
+      "title": "Kubernetes Deployments Explained: Pods & ReplicaSets",
+      "dir": "out/2026-12-12_kubernetes_ep02",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=132uRSpiCBw"
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "at": "2026-12-13T05:50:00",
+      "subject": "flink",
+      "episode": 2,
+      "topic": "Flink architecture: JobManager, TaskManagers and slots",
+      "title": "Flink Architecture Explained: JobManager, TaskManagers & Slots",
+      "dir": "out/2026-12-13_flink_ep02",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=LUIb8WIoceM"
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "at": "2026-12-13T14:33:42",
+      "subject": "kafka",
+      "episode": 4,
+      "topic": "Consumers and consumer groups",
+      "title": "Kafka Consumer Groups Explained: Offsets & Rebalancing",
+      "dir": "out/2026-12-13_kafka_ep04",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=sfEQNweGAAY"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "at": "2026-12-14T05:35:15",
+      "subject": "confluent",
+      "episode": 3,
+      "topic": "Schema Registry: Avro, Protobuf and JSON Schema",
+      "title": "Kafka Schema Registry Explained: Avro, Protobuf & JSON Schema",
+      "dir": "out/2026-12-14_confluent_ep03",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=zFzcxvbIZgk"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "at": "2026-12-14T14:59:52",
+      "subject": "kubernetes",
+      "episode": 3,
+      "topic": "Services: ClusterIP, NodePort, LoadBalancer",
+      "title": "Kubernetes Services Explained: ClusterIP, NodePort, LoadBalancer",
+      "dir": "out/2026-12-14_kubernetes_ep03",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=7pkPufPaBiM"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "at": "2026-12-15T05:41:34",
+      "subject": "flink",
+      "episode": 3,
+      "topic": "DataStream API: sources, transformations, sinks",
+      "title": "Flink DataStream API Tutorial: Sources, Sinks & Operators",
+      "dir": "out/2026-12-15_flink_ep03",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=7SMk-4EkR0U"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "at": "2026-12-15T14:57:37",
+      "subject": "kafka",
+      "episode": 5,
+      "topic": "Brokers, replication, ISR and leader election",
+      "title": "Kafka Replication Explained: Brokers, ISR & Leader Election",
+      "dir": "out/2026-12-15_kafka_ep05",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=jkbmtiH4fu0"
       }
     }
   ]
