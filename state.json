@@ -1,11 +1,12 @@
 {
-  "next_subject_index": 0,
+  "next_subject_index": 1,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
       "Topics, partitions and offsets explained",
       "Producers: keys, partitioning and acks",
-      "Consumers and consumer groups"
+      "Consumers and consumer groups",
+      "Brokers, replication, ISR and leader election"
     ],
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
@@ -191,6 +192,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=7SMk-4EkR0U"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "at": "2026-12-15T14:57:37",
+      "subject": "kafka",
+      "episode": 5,
+      "topic": "Brokers, replication, ISR and leader election",
+      "title": "Kafka Replication Explained: Brokers, ISR & Leader Election",
+      "dir": "out/2026-12-15_kafka_ep05",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=jkbmtiH4fu0"
       }
     }
   ]
