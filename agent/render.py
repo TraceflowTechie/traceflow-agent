@@ -1027,55 +1027,110 @@ def render_thumbnail(script: dict, theme: dict, ep_no: int, out: Path) -> Path:
     concept/howto -> big hook + mini diagram."""
     W, H = 1280, 720
     img = background(theme, W, H).copy()
-    # relevant visual on the right: a mini version of the episode's first diagram (up to 3 boxes)
-    dg = next((sc for sc in script["scenes"] if sc.get("kind") == "diagram" and sc.get("nodes")), None)
-    hook_w = 1080
-    if dg:
-        nodes = dg["nodes"][:3]
-        bf = font("xbold", 40)
-        bw = int(min(400, max(bf.getlength(n["label"]) for n in nodes) + 70))
-        bh, gap = 96, 54
-        total = len(nodes) * bh + (len(nodes) - 1) * gap
-        x0, y0 = W - bw - 56, (H - total) // 2 + 20
-        mini = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        md = ImageDraw.Draw(mini)
-        for i, n in enumerate(nodes):
-            y = y0 + i * (bh + gap)
-            md.rounded_rectangle([x0, y, x0 + bw, y + bh], 22, fill=rgb(theme["accent"]) + (70,),
-                                 outline=rgb(theme["accent"]) + (255,), width=5)
-            lf = bf
-            while lf.getlength(n["label"]) > bw - 30 and lf.size > 26:
-                lf = font("xbold", lf.size - 2)
-            md.text((x0 + (bw - lf.getlength(n["label"])) / 2, y + (bh - lf.size * 1.25) / 2), n["label"],
-                    font=lf, fill=rgb(theme["text"]))
-            if i < len(nodes) - 1:
-                cx = x0 + bw // 2
-                md.line([(cx, y + bh + 6), (cx, y + bh + gap - 14)], fill=rgb(theme["highlight"]), width=6)
-                md.polygon([(cx - 14, y + bh + gap - 18), (cx + 14, y + bh + gap - 18), (cx, y + bh + gap - 4)],
-                           fill=rgb(theme["highlight"]))
-        img.alpha_composite(mini)
-        hook_w = x0 - 48 - 40
+    d = ImageDraw.Draw(img)
+    fmt = script.get("format", "concept")
     subj = SUBJECT_TITLES.get(script["subject"], script["subject"]).upper()
     hook = script.get("hook") or script["title"]
-    if "*" not in hook:  # highlight the longest word if none marked
-        ws = hook.split()
-        k = max(range(len(ws)), key=lambda i: len(ws[i]))
-        ws[k] = f"*{ws[k]}*"
-        hook = " ".join(ws)
-    size = 132
-    while size > 70:
-        f = font("xbold", size)
-        if len(wrap_rich(parse_rich(hook), f, hook_w)) <= 3:
-            break
-        size -= 6
-    txt = text_layer(hook, font("xbold", size), hook_w, theme["text"], theme["highlight"], line_h=1.08)
-    ty = 50 + chip.height + max(20, (H - 160 - chip.height - txt.height) // 2)
-    img.alpha_composite(txt, (48, ty))
-    ep = pill(f"EP {ep_no:02d}", font("xbold", 42), theme["highlight"], theme["ink"], padx=28, pady=12)
-    img.alpha_composite(ep, (60, H - ep.height - 44))
-    mins = pill("5 MIN", font("xbold", 42), "#FFFFFF", theme["ink"], padx=28, pady=12)
-    img.alpha_composite(mins, (60 + ep.width + 18, H - mins.height - 44))
+    versus = [v for v in (script.get("versus") or []) if v.strip()][:2]
+
+    if fmt == "comparison" and len(versus) == 2:
+        # two coloured halves split by a slanted edge, one name each, a VS badge in the middle
+        left = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(left)
+        ld.polygon([(0, 0), (W // 2 + 70, 0), (W // 2 - 70, H), (0, H)], fill=rgb(theme["glow1"]) + (120,))
+        right = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        rd = ImageDraw.Draw(right)
+        rd.polygon([(W // 2 + 70, 0), (W, 0), (W, H), (W // 2 - 70, H)], fill=rgb(theme["glow2"]) + (95,))
+        img.alpha_composite(left)
+        img.alpha_composite(right)
+        # one shared size so neither side looks "smaller"; each name must clear the VS badge
+        name_w = 470
+        def name_size(n):   # size by the longest word; names may wrap onto 2 lines
+            size = _fit_font(max(n.split(), key=len), name_w, 150, 60).size
+            while size > 60 and len(wrap_rich(parse_rich(n), font("xbold", size), name_w)) > 2:
+                size -= 4
+            return size
+        size = min(name_size(n) for n in versus)
+        for i, name in enumerate(versus):
+            f = font("xbold", size)
+            lay = text_layer(name, f, name_w + 30, "#FFFFFF", theme["highlight"], "center")
+            cx = 290 if i == 0 else W - 290
+            img.alpha_composite(lay, (cx - lay.width // 2, 250 - lay.height // 2))
+        r = 82
+        d.ellipse([W // 2 - r, 250 - r, W // 2 + r, 250 + r], fill=rgb(theme["highlight"]), outline=(255, 255, 255), width=8)
+        vf = font("xbold", 70)
+        d.text((W // 2 - vf.getlength("VS") / 2, 250 - vf.size * 0.66), "VS", font=vf, fill=rgb(theme["ink"]))
+        _thumb_hook(img, hook, theme, (60, 400, W - 60, 640), max_lines=1, start=104)
+
+    elif fmt == "problem" and script.get("problem_label") and script.get("fix_label"):
+        _thumb_hook(img, hook, theme, (50, 120, W - 50, 330), max_lines=2, start=112)
+        y0, bh = 390, 190
+        for i, (label, col, good) in enumerate(((script["problem_label"], "#FF4D4D", False),
+                                                (script["fix_label"], "#2BD67B", True))):
+            x0 = 60 if i == 0 else W - 60 - 500
+            box = rounded((500, bh), 30, rgb(col) + (215,), outline=(255, 255, 255, 255), width=6)
+            bd = ImageDraw.Draw(box)
+            # icon: cross for the problem, check mark for the fix
+            cx, cy = 70, bh // 2
+            if good:
+                bd.line([(cx - 32, cy), (cx - 8, cy + 26), (cx + 34, cy - 28)], fill=(255, 255, 255), width=14, joint="curve")
+            else:
+                bd.line([(cx - 28, cy - 28), (cx + 28, cy + 28)], fill=(255, 255, 255), width=14)
+                bd.line([(cx - 28, cy + 28), (cx + 28, cy - 28)], fill=(255, 255, 255), width=14)
+            f = _fit_font(label, 360, 66, 34)
+            lines = wrap_rich(parse_rich(label), f, 370)[:2]
+            ty = (bh - len(lines) * f.size * 1.1) / 2
+            for ln in lines:
+                t = " ".join("".join(seg for seg, _ in w) for w in ln)
+                bd.text((125, ty), t, font=f, fill=(255, 255, 255))
+                ty += f.size * 1.1
+            img.alpha_composite(box, (x0, y0))
+        ax0, ax1, ay = 60 + 500 + 26, W - 60 - 500 - 26, y0 + bh // 2
+        d.line([(ax0, ay), (ax1 - 30, ay)], fill=rgb(theme["highlight"]), width=16)
+        d.polygon([(ax1 - 40, ay - 34), (ax1 - 40, ay + 34), (ax1 + 6, ay)], fill=rgb(theme["highlight"]))
+
+    else:
+        # concept / howto: big hook on the left, mini version of the first diagram on the right
+        dg = next((sc for sc in script["scenes"] if sc.get("kind") == "diagram" and sc.get("nodes")), None)
+        hook_box = (48, 120, W - 48, 620)
+        if dg:
+            nodes = dg["nodes"][:3]
+            bf = font("xbold", 40)
+            bw = int(min(400, max(bf.getlength(n["label"]) for n in nodes) + 70))
+            bh, gap = 96, 54
+            total = len(nodes) * bh + (len(nodes) - 1) * gap
+            x0, y0 = W - bw - 56, (H - total) // 2 + 20
+            for i, n in enumerate(nodes):
+                y = y0 + i * (bh + gap)
+                d.rounded_rectangle([x0, y, x0 + bw, y + bh], 22, fill=rgb(theme["accent"]) + (70,),
+                                    outline=rgb(theme["accent"]) + (255,), width=5)
+                lf = _fit_font(n["label"], bw - 30, 40, 26)
+                d.text((x0 + (bw - lf.getlength(n["label"])) / 2, y + (bh - lf.size * 1.25) / 2), n["label"],
+                       font=lf, fill=rgb(theme["text"]))
+                if i < len(nodes) - 1:
+                    cx = x0 + bw // 2
+                    d.line([(cx, y + bh + 6), (cx, y + bh + gap - 14)], fill=rgb(theme["highlight"]), width=6)
+                    d.polygon([(cx - 14, y + bh + gap - 18), (cx + 14, y + bh + gap - 18), (cx, y + bh + gap - 4)],
+                              fill=rgb(theme["highlight"]))
+            hook_box = (48, 120, x0 - 50, 620)
+        _thumb_hook(img, hook, theme, hook_box, max_lines=3, start=132)
+
+    chip = pill(subj, font("xbold", 36), theme["accent"], theme["ink"], padx=28, pady=10)
+    img.alpha_composite(chip, (52, 40))
+    mins = pill("5 MIN", font("xbold", 36), "#FFFFFF", theme["ink"], padx=24, pady=10)
+    img.alpha_composite(mins, (W - mins.width - 52, 40))
     img.convert("RGB").save(out, quality=90, optimize=True)
+    return out
+
+
+def _fallback_thumbnail(script: dict, theme: dict, out: Path) -> Path:
+    """Minimal, dependency-light thumbnail used only if render_thumbnail() fails."""
+    W, H = 1280, 720
+    img = background(theme, W, H).copy()
+    _thumb_hook(img, script.get("hook") or script.get("title", ""), theme, (60, 140, W - 60, 620), max_lines=3, start=120)
+    subj = SUBJECT_TITLES.get(script.get("subject", ""), script.get("subject", "")).upper()
+    img.alpha_composite(pill(subj, font("xbold", 36), theme["accent"], theme["ink"], padx=28, pady=10), (52, 40))
+    img.convert("RGB").save(out, quality=90)
     return out
 
 
@@ -1231,7 +1286,11 @@ def build_video(script: dict, cfg: dict, ep_no: int, out_dir: Path, tts_engine: 
             compose(bg, layouts[i].elements, end_rel - FADE_OUT - 0.01, end_rel).convert("RGB").save(
                 out_dir / f"still_{fmt}_{i:02d}.jpg", quality=88)
 
-    thumb = render_thumbnail(script, theme, ep_no, out_dir / "thumbnail.jpg")
+    try:
+        thumb = render_thumbnail(script, theme, ep_no, out_dir / "thumbnail.jpg")
+    except Exception as e:  # noqa: BLE001  - a thumbnail problem must never cost the whole episode
+        print(f"  (thumbnail failed: {e!r}; using a simple fallback thumbnail)", flush=True)
+        thumb = _fallback_thumbnail(script, theme, out_dir / "thumbnail.jpg")
     (out_dir / "layout.json").write_text(json.dumps(layout_out, indent=1))
     (out_dir / "timeline.json").write_text(json.dumps({
         "total": total, "fps": fps, "tts_engines": sorted(engines),
