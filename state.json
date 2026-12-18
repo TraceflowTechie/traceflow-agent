@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 1,
+  "next_subject_index": 2,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -11,7 +11,8 @@
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
       "Getting started with Confluent Cloud: clusters, environments, API keys",
-      "Schema Registry: Avro, Protobuf and JSON Schema"
+      "Schema Registry: Avro, Protobuf and JSON Schema",
+      "Kafka Schema Registry compatibility: fixing the 409 incompatible schema error"
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
@@ -205,6 +206,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=jkbmtiH4fu0"
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "at": "2026-12-18T07:45:53",
+      "subject": "confluent",
+      "episode": 4,
+      "topic": "Kafka Schema Registry compatibility: fixing the 409 incompatible schema error",
+      "title": "Schema Registry 409 Error: Incompatible Schema? Fix It",
+      "dir": "out/2026-12-18_confluent_ep04",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=SzecRt5ZzOE"
       }
     }
   ]
