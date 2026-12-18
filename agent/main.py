@@ -117,6 +117,19 @@ def cmd_run(args) -> int:
             report = run_qa(ep_dir, enabled_platforms(cfg, args.platforms), ai=qa.get("ai_review", True),
                             ai_model=qa.get("ai_model", "claude-sonnet-5-5"), min_ai_score=qa.get("min_ai_score", 75))
             print(f"  QA: {report['verdict']} (score {report['score']}) → {ep_dir / 'qa_report.html'}")
+            if report["verdict"] != "PASS":
+                # Spell out why in the log, so failures can be diagnosed from the run log alone
+                # (the nightly monitor reads logs; the report files themselves are only in artifacts).
+                for c in report["checks"]:
+                    if c["status"] == "FAIL":
+                        print(f"    FAIL {c['id']}: {c['message']} | got {str(c['value'])[:300]} | expected {c['expected']}")
+                ai = report.get("ai_review") or {}
+                if ai:
+                    print(f"    AI review: overall {ai.get('overall')} | scores {ai.get('scores')}")
+                    for i in ai.get("issues", []):
+                        if i.get("severity") in ("critical", "major"):
+                            print(f"    AI {i['severity']} [{i.get('area', '')}] scene {i.get('scene', '-')}: "
+                                  f"{i['detail'][:400]} -> fix: {i['fix'][:300]}")
             if report["verdict"] == "PASS" or args.offline or attempt == qa.get("max_regenerations", 1):
                 break
             print("  QA failed — rewriting the episode with the reviewer's feedback…")
