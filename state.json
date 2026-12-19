@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 2,
+  "next_subject_index": 3,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -17,7 +17,8 @@
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
       "Pods, ReplicaSets and Deployments",
-      "Services: ClusterIP, NodePort, LoadBalancer"
+      "Services: ClusterIP, NodePort, LoadBalancer",
+      "CrashLoopBackOff pod error"
     ],
     "flink": [
       "What is Apache Flink? Stream processing fundamentals",
@@ -219,6 +220,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=SzecRt5ZzOE"
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "at": "2026-12-19T14:00:20",
+      "subject": "kubernetes",
+      "episode": 4,
+      "topic": "CrashLoopBackOff pod error",
+      "title": "CrashLoopBackOff? Why Your Pod Keeps Restarting",
+      "dir": "out/2026-12-19_kubernetes_ep04",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=M-0DJcwoIWY"
       }
     }
   ]
