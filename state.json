@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 3,
+  "next_subject_index": 0,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -23,7 +23,8 @@
     "flink": [
       "What is Apache Flink? Stream processing fundamentals",
       "Flink architecture: JobManager, TaskManagers and slots",
-      "DataStream API: sources, transformations, sinks"
+      "DataStream API: sources, transformations, sinks",
+      "Flink vs Kafka Streams"
     ]
   },
   "episodes": [
@@ -233,6 +234,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=M-0DJcwoIWY"
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "at": "2026-12-20T14:13:32",
+      "subject": "flink",
+      "episode": 4,
+      "topic": "Flink vs Kafka Streams",
+      "title": "Flink vs Kafka Streams: Which Should You Use?",
+      "dir": "out/2026-12-20_flink_ep04",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=DVGXxaBu-E0"
       }
     }
   ]
