@@ -1,12 +1,13 @@
 {
-  "next_subject_index": 0,
+  "next_subject_index": 1,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
       "Topics, partitions and offsets explained",
       "Producers: keys, partitioning and acks",
       "Consumers and consumer groups",
-      "Brokers, replication, ISR and leader election"
+      "Brokers, replication, ISR and leader election",
+      "Kafka vs RabbitMQ"
     ],
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
@@ -247,6 +248,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=DVGXxaBu-E0"
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "at": "2026-12-21T14:30:45",
+      "subject": "kafka",
+      "episode": 6,
+      "topic": "Kafka vs RabbitMQ",
+      "title": "Kafka vs RabbitMQ: Which Should You Use?",
+      "dir": "out/2026-12-21_kafka_ep06",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=V_Nb53tH9zI"
       }
     }
   ]
