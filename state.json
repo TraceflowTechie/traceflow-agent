@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 1,
+  "next_subject_index": 2,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -13,7 +13,8 @@
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
       "Getting started with Confluent Cloud: clusters, environments, API keys",
       "Schema Registry: Avro, Protobuf and JSON Schema",
-      "Kafka Schema Registry compatibility: fixing the 409 incompatible schema error"
+      "Kafka Schema Registry compatibility: fixing the 409 incompatible schema error",
+      "Confluent Replicator vs MirrorMaker 2"
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
@@ -261,6 +262,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=V_Nb53tH9zI"
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "at": "2026-12-22T14:27:35",
+      "subject": "confluent",
+      "episode": 5,
+      "topic": "Confluent Replicator vs MirrorMaker 2",
+      "title": "Replicator vs MirrorMaker 2: Which Should You Use?",
+      "dir": "out/2026-12-22_confluent_ep05",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=_Af-TOLyl68"
       }
     }
   ]
