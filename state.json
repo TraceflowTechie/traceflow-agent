@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 2,
+  "next_subject_index": 3,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -20,7 +20,8 @@
       "Kubernetes architecture: control plane and nodes",
       "Pods, ReplicaSets and Deployments",
       "Services: ClusterIP, NodePort, LoadBalancer",
-      "CrashLoopBackOff pod error"
+      "CrashLoopBackOff pod error",
+      "Kubernetes ImagePullBackOff error"
     ],
     "flink": [
       "What is Apache Flink? Stream processing fundamentals",
@@ -275,6 +276,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=_Af-TOLyl68"
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "at": "2026-12-23T14:44:16",
+      "subject": "kubernetes",
+      "episode": 5,
+      "topic": "Kubernetes ImagePullBackOff error",
+      "title": "Kubernetes ImagePullBackOff Error: How to Fix It Fast",
+      "dir": "out/2026-12-23_kubernetes_ep05",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=MbFIAJb5rTU"
       }
     }
   ]
