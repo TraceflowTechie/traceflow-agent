@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 1,
+  "next_subject_index": 2,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -15,7 +15,8 @@
       "Getting started with Confluent Cloud: clusters, environments, API keys",
       "Schema Registry: Avro, Protobuf and JSON Schema",
       "Kafka Schema Registry compatibility: fixing the 409 incompatible schema error",
-      "Confluent Replicator vs MirrorMaker 2"
+      "Confluent Replicator vs MirrorMaker 2",
+      "Apicurio Schema Registry vs Confluent Schema Registry"
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
@@ -317,6 +318,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=Y1CLL7WHJiQ"
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "at": "2026-12-26T14:09:55",
+      "subject": "confluent",
+      "episode": 6,
+      "topic": "Apicurio Schema Registry vs Confluent Schema Registry",
+      "title": "Apicurio vs Confluent Schema Registry: Which to Use?",
+      "dir": "out/2026-12-26_confluent_ep06",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=favLIV6gcK0"
       }
     }
   ]
