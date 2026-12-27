@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 2,
+  "next_subject_index": 3,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -23,7 +23,8 @@
       "Pods, ReplicaSets and Deployments",
       "Services: ClusterIP, NodePort, LoadBalancer",
       "CrashLoopBackOff pod error",
-      "Kubernetes ImagePullBackOff error"
+      "Kubernetes ImagePullBackOff error",
+      "Kubernetes Service vs Ingress"
     ],
     "flink": [
       "What is Apache Flink? Stream processing fundamentals",
@@ -331,6 +332,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=favLIV6gcK0"
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "at": "2026-12-27T14:12:36",
+      "subject": "kubernetes",
+      "episode": 6,
+      "topic": "Kubernetes Service vs Ingress",
+      "title": "Kubernetes Service vs Ingress: Which Should You Use?",
+      "dir": "out/2026-12-27_kubernetes_ep06",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=jUkVHeVOwzY"
       }
     }
   ]
