@@ -53,6 +53,51 @@ def topic_ideas(subject: str, limit: int = 40) -> list[str]:
     return out[:limit]
 
 
+STOP = {"a", "an", "and", "are", "do", "for", "how", "in", "is", "of", "or", "the", "to", "use", "vs", "what",
+        "when", "why", "with", "which", "apache"}
+BIG_VIEWS = 5000
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP}
+
+
+def crowding(idea: str, results: list[tuple[str, int]]) -> int:
+    """How many of the top results are already popular AND share two thirds of the idea's key words."""
+    need = _words(idea)
+    enough = -(-2 * len(need) // 3)
+    return sum(1 for title, views in results if views >= BIG_VIEWS and len(need & _words(title)) >= enough)
+
+
+def _top_results(yt, query: str, n: int = 6) -> list[tuple[str, int]]:
+    found = yt.search().list(part="id", q=query, type="video", maxResults=n, relevanceLanguage="en").execute()
+    ids = [i["id"]["videoId"] for i in found.get("items", []) if i.get("id", {}).get("videoId")]
+    if not ids:
+        return []
+    vids = yt.videos().list(part="snippet,statistics", id=",".join(ids)).execute()
+    return [(v["snippet"]["title"], int(v.get("statistics", {}).get("viewCount", 0))) for v in vids.get("items", [])]
+
+
+def prefer_open_topics(ideas: list[str], covered: list[str], candidates: int = 8, yt=None) -> list[str]:
+    """Keeps the ideas with the least popular competition. Any API problem returns the list unchanged."""
+    try:
+        if yt is None:
+            from .publishers.youtube import _client
+            yt = _client()
+        done = [_words(c) for c in covered]
+        fresh = [i for i in ideas if _words(i) and not any(_words(i) <= d for d in done)][:candidates]
+        scored = [(crowding(i, _top_results(yt, i)), n, i) for n, i in enumerate(fresh)]
+        if not scored:
+            return ideas
+        for c, _, i in sorted(scored):
+            print(f"    {c} popular rival(s): {i}", flush=True)
+        least = min(s[0] for s in scored)
+        return [i for c, _, i in sorted(scored) if c == least]
+    except Exception as e:  # noqa: BLE001  - quota/network/auth: keep today's episode going
+        print(f"  competition check skipped: {str(e)[:200]}", flush=True)
+        return ideas
+
+
 if __name__ == "__main__":
     import sys
     for line in topic_ideas(sys.argv[1] if len(sys.argv) > 1 else "kafka"):

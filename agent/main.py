@@ -86,12 +86,21 @@ def cmd_run(args) -> int:
         topic = script["topic"]
     else:
         ideas = []
-        if cfg.get("search_topics", True):
-            from .topics import topic_ideas
+        done = {t.lower() for t in cur.history(subject)}
+        queued = next((t for t in (cfg.get("topic_queue") or {}).get(subject) or [] if t.lower() not in done), None)
+        if queued:
+            topic = queued
+            print(f"  topic from topic_queue: {queued}", flush=True)
+        elif cfg.get("search_topics", True):
+            from .topics import prefer_open_topics, topic_ideas
             ideas = topic_ideas(subject)
+            if ideas and cfg.get("topic_competition_check", True):
+                ideas = prefer_open_topics(ideas, cur.history(subject), int(cfg.get("topic_candidates", 8)))
             print(f"  topic ideas from YouTube search: {len(ideas)}"
                   + (f" (e.g. {', '.join(ideas[:3])})" if ideas else " (unavailable, using syllabus)"), flush=True)
         script = write_script(cfg, subject, topic, ep_no, cur.history(subject), ideas=ideas)
+        if queued:
+            script["topic"] = queued              # exact queue wording, so it is never picked twice
     topic = script.get("topic") or topic          # record what was actually covered
     # Recap-slide teaser: the subject rotation is predictable, the next topic within it is not.
     from .curriculum import SUBJECT_TITLES
@@ -135,6 +144,7 @@ def cmd_run(args) -> int:
             print("  QA failed — rewriting the episode with the reviewer's feedback…")
             script = write_script(cfg, subject, topic, ep_no, cur.history(subject), feedback=report["feedback"],
                                   ideas=[script["topic"]])
+            script["topic"] = topic               # a rewrite keeps the topic it was asked to cover
             (ep_dir / "script.json").write_text(json.dumps(script, indent=2))
             files = build_video(script, cfg, ep_no, ep_dir, tts_engine=args.tts)
         if report["verdict"] != "PASS" and qa.get("block_on_fail", True):

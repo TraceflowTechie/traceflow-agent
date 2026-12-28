@@ -12,12 +12,26 @@ posts_per_day: 1
 # Pick each episode's topic from real YouTube search suggestions (falls back to the syllabus).
 search_topics: true
 
-# Subjects rotate one per episode, in this order.
+# Checks the search results for each idea and prefers ones that big channels haven't already covered.
+# Uses the YouTube Data API (about 100 quota units per idea checked); any error falls back to the plain list.
+topic_competition_check: true
+topic_candidates: 8
+
+# Used first, in order, before search suggestions. Each one is used once.
+topic_queue:
+  confluent:
+    - "Confluent Cloud vs AWS MSK"
+    - "Confluent Cluster Linking vs MirrorMaker 2"
+  flink:
+    - "Flink checkpoint expired before completing"
+
+# Subjects rotate one per episode, in this order. Confluent appears twice because its episodes got the most
+# search views in Dec 2026. Kubernetes is paused: 6 episodes got 15 views in total.
 subjects:
-  - kafka
   - confluent
-  - kubernetes
   - flink
+  - confluent
+  - kafka
 
 # Target video length. ~145 spoken words per minute -> 5 min ~ 725 words.
 target_minutes: 5
