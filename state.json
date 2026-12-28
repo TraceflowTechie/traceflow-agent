@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 3,
+  "next_subject_index": 0,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -8,7 +8,8 @@
       "Consumers and consumer groups",
       "Brokers, replication, ISR and leader election",
       "Kafka vs RabbitMQ",
-      "Kafka vs SQS"
+      "Kafka vs SQS",
+      "Kafka interview questions for data engineers"
     ],
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
@@ -345,6 +346,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=jUkVHeVOwzY"
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "at": "2026-12-28T14:36:07",
+      "subject": "kafka",
+      "episode": 8,
+      "topic": "Kafka interview questions for data engineers",
+      "title": "4 Kafka Interview Questions Data Engineers Always Get",
+      "dir": "out/2026-12-28_kafka_ep08",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=6JSKQWctHD4"
       }
     }
   ]
