@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 0,
+  "next_subject_index": 1,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -17,7 +17,8 @@
       "Schema Registry: Avro, Protobuf and JSON Schema",
       "Kafka Schema Registry compatibility: fixing the 409 incompatible schema error",
       "Confluent Replicator vs MirrorMaker 2",
-      "Apicurio Schema Registry vs Confluent Schema Registry"
+      "Apicurio Schema Registry vs Confluent Schema Registry",
+      "Confluent Cloud vs AWS MSK"
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
@@ -359,6 +360,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=6JSKQWctHD4"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "at": "2026-12-29T14:45:28",
+      "subject": "confluent",
+      "episode": 7,
+      "topic": "Confluent Cloud vs AWS MSK",
+      "title": "Confluent Cloud vs AWS MSK: Which Should You Use?",
+      "dir": "out/2026-12-29_confluent_ep07",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=6zKrxGB24v8"
       }
     }
   ]
