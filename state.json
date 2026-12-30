@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 1,
+  "next_subject_index": 2,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -33,7 +33,8 @@
       "Flink architecture: JobManager, TaskManagers and slots",
       "DataStream API: sources, transformations, sinks",
       "Flink vs Kafka Streams",
-      "Flink vs Spark Streaming"
+      "Flink vs Spark Streaming",
+      "Flink checkpoint expired before completing"
     ]
   },
   "episodes": [
@@ -373,6 +374,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=6zKrxGB24v8"
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "at": "2026-12-30T14:38:17",
+      "subject": "flink",
+      "episode": 6,
+      "topic": "Flink checkpoint expired before completing",
+      "title": "Flink Checkpoint Expired Before Completing? Here's the Fix",
+      "dir": "out/2026-12-30_flink_ep06",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=7a-QKu93VSs"
       }
     }
   ]
