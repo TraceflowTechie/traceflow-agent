@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 3,
+  "next_subject_index": 0,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -9,7 +9,8 @@
       "Brokers, replication, ISR and leader election",
       "Kafka vs RabbitMQ",
       "Kafka vs SQS",
-      "Kafka interview questions for data engineers"
+      "Kafka interview questions for data engineers",
+      "KRaft mode: Kafka without ZooKeeper"
     ],
     "confluent": [
       "Confluent Platform vs Confluent Cloud vs Apache Kafka",
@@ -401,6 +402,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=bW00PIUQbwE"
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "at": "2027-01-01T14:19:30",
+      "subject": "kafka",
+      "episode": 9,
+      "topic": "KRaft mode: Kafka without ZooKeeper",
+      "title": "ZooKeeper vs KRaft: Which Should You Use?",
+      "dir": "out/2027-01-01_kafka_ep09",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=F24s7RJFaJU"
       }
     }
   ]
