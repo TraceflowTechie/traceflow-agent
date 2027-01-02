@@ -1,5 +1,5 @@
 {
-  "next_subject_index": 0,
+  "next_subject_index": 1,
   "done": {
     "kafka": [
       "What is Apache Kafka and why event streaming matters",
@@ -20,7 +20,8 @@
       "Confluent Replicator vs MirrorMaker 2",
       "Apicurio Schema Registry vs Confluent Schema Registry",
       "Confluent Cloud vs AWS MSK",
-      "Confluent Cluster Linking vs MirrorMaker 2"
+      "Confluent Cluster Linking vs MirrorMaker 2",
+      "confluent kafka local setup"
     ],
     "kubernetes": [
       "Kubernetes architecture: control plane and nodes",
@@ -415,6 +416,19 @@
       "published": true,
       "results": {
         "youtube": "https://www.youtube.com/watch?v=F24s7RJFaJU"
+      }
+    },
+    {
+      "date": "2027-01-02",
+      "at": "2027-01-02T16:32:54",
+      "subject": "confluent",
+      "episode": 9,
+      "topic": "confluent kafka local setup",
+      "title": "Confluent CLI vs Docker Compose: Local Kafka Setup",
+      "dir": "out/2027-01-02_confluent_ep09",
+      "published": true,
+      "results": {
+        "youtube": "https://www.youtube.com/watch?v=dJ_uZOiU2SY"
       }
     }
   ]
